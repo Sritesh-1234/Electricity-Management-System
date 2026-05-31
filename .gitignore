@@ -22,6 +22,32 @@
 # TypeScript cache
 *.tsbuildinfo
 
+# Maven / Java build folders
+target/
+**/target/
+*/target/
+*.class
+*.jar
+*.war
+
+# Angular / Node build folders
+node_modules/
+**/node_modules/
+dist/
+.angular/
+
+# IDE files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# Logs / secrets
+*.log
+.env
+application-secret.properties
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
