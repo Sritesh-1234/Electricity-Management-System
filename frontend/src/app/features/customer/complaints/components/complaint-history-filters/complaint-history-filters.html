@@ -1,0 +1,85 @@
+<section
+  class="rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5"
+  aria-label="Complaint history filters"
+>
+  <p class="mb-4 text-xs font-bold uppercase tracking-wider text-theme-muted">Search &amp; Filters</p>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div class="xl:col-span-1">
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintIdFilter">Search Complaint ID</label>
+      <p-iconfield iconPosition="left" class="w-full">
+        <p-inputicon class="pi pi-search" />
+        <input
+          pInputText
+          id="complaintIdFilter"
+          [(ngModel)]="searchId"
+          (ngModelChange)="onSearchChange()"
+          placeholder="CMP123456"
+          class="w-full data-value uppercase"
+        />
+      </p-iconfield>
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintTypeFilter">Complaint Type</label>
+      <p-select
+        inputId="complaintTypeFilter"
+        [(ngModel)]="typeFilter"
+        (ngModelChange)="onTypeChange()"
+        [options]="typeOptions"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintStatusFilter">Status</label>
+      <p-select
+        inputId="complaintStatusFilter"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onStatusChange()"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintFrom">From Date</label>
+      <p-datepicker
+        inputId="complaintFrom"
+        [(ngModel)]="fromDate"
+        (ngModelChange)="onFromDateChange()"
+        dateFormat="dd M yy"
+        [showIcon]="true"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintTo">To Date</label>
+      <p-datepicker
+        inputId="complaintTo"
+        [(ngModel)]="toDate"
+        (ngModelChange)="onToDateChange()"
+        dateFormat="dd M yy"
+        [showIcon]="true"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+  </div>
+
+  <div class="mt-4 flex justify-end">
+    <p-button
+      label="Reset Filters"
+      icon="pi pi-filter-slash"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    />
+  </div>
+</section>

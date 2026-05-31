@@ -1,0 +1,19 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto flex max-w-lg items-center justify-center px-4 py-16">
+    <p-card styleClass="w-full shadow-theme-card border border-theme bg-surface text-center">
+      <div class="py-6">
+        <i class="pi pi-credit-card mb-4 text-4xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+        <h1 class="font-heading text-2xl font-bold text-theme">Payment</h1>
+        <p class="mt-3 text-sm text-theme-muted">
+          Payment gateway will be implemented in the next user story.
+        </p>
+        <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <p-button label="Back to Bills" icon="pi pi-file" routerLink="/customer/bills" />
+          <p-button label="Home" [outlined]="true" routerLink="/customer/dashboard" />
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+<aside
+  class="lg:sticky lg:top-24 rounded-3xl border border-theme bg-surface shadow-theme-card overflow-hidden"
+  aria-label="Order summary"
+>
+  <div class="h-1.5 w-full bg-accent-gradient"></div>
+
+  <div class="p-5 sm:p-6">
+    <h2 class="font-heading text-lg font-bold text-theme">Payment Summary</h2>
+    <p class="mt-1 text-sm text-theme-muted">{{ summary.billCount }} bill(s) selected</p>
+
+    <ul class="mt-4 max-h-32 space-y-1 overflow-y-auto text-xs text-theme-muted">
+      @for (num of summary.billNumbers; track num) {
+        <li class="data-value truncate rounded-lg bg-surface-elevated px-2 py-1">{{ num }}</li>
+      }
+    </ul>
+
+    <dl class="mt-5 space-y-3 border-t border-theme pt-5 text-sm">
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Total Amount</dt>
+        <dd class="data-value font-semibold">{{ formatInr(summary.totalAmount) }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Convenience Charges</dt>
+        <dd class="data-value font-semibold">{{ formatInr(summary.convenienceCharges) }}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 rounded-2xl border border-theme bg-hero-gradient p-5">
+      <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Final Payable</p>
+      <p
+        class="data-value mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+        style="color: var(--color-accent)"
+      >
+        {{ formatInr(summary.finalPayable) }}
+      </p>
+    </div>
+  </div>
+</aside>

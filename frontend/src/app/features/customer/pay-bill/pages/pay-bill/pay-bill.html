@@ -1,0 +1,165 @@
+<p-toast position="top-right" />
+
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-[90rem] px-4 py-6 sm:py-8 lg:px-8">
+    <app-payment-header />
+
+    @if (paymentError()) {
+      <div
+        class="mt-8 flex flex-col items-center rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center sm:flex-row sm:justify-between sm:text-left"
+      >
+        <div>
+          <h2 class="font-heading text-lg font-bold text-red-800">Payment could not be completed</h2>
+          <p class="mt-2 text-sm text-red-700">{{ paymentError() }}</p>
+        </div>
+        <div class="mt-4 flex gap-2 sm:mt-0">
+          <p-button label="Try Again" icon="pi pi-refresh" (onClick)="retryPayment()" />
+          <p-button label="Back" [outlined]="true" severity="secondary" (onClick)="goToSummary()" />
+        </div>
+      </div>
+    }
+
+    @if (isProcessing()) {
+      <div
+        class="mt-8 flex flex-col items-center justify-center rounded-3xl border border-theme bg-surface py-24 shadow-theme-card"
+      >
+        <i class="pi pi-spin pi-spinner mb-4 text-4xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+        <p class="font-heading font-semibold text-theme">Processing your payment...</p>
+        <p class="mt-2 text-sm text-theme-muted">Please do not refresh this page</p>
+      </div>
+    } @else {
+      <div class="mt-10 grid gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-7 xl:col-span-8">
+          <app-pay-method-selector />
+          @if (payBillView.paymentMethod() === 'credit' || payBillView.paymentMethod() === 'debit') {
+            <app-card-payment-form (submitPayment)="onCardSubmit($event)" />
+          }
+          @if (payBillView.paymentMethod() === 'upi') {
+            <section class="rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8" aria-label="UPI details">
+              <div class="mb-6 flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+                  <i class="pi pi-mobile text-lg" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h2 class="font-heading text-xl font-bold text-theme">UPI Details</h2>
+                  <p class="text-sm text-theme-muted">Enter your UPI ID to continue securely</p>
+                </div>
+              </div>
+
+              <form [formGroup]="upiForm" (ngSubmit)="onUpiSubmit()" class="space-y-5" novalidate>
+                <div>
+                  <p-floatlabel variant="on">
+                    <input
+                      pInputText
+                      id="upiId"
+                      formControlName="upiId"
+                      class="w-full data-value"
+                      [class.p-invalid]="isUpiInvalid()"
+                    />
+                    <label for="upiId">UPI ID</label>
+                  </p-floatlabel>
+                  @if (isUpiInvalid()) {
+                    <small class="mt-1 block text-red-600">{{ getUpiError() }}</small>
+                  } @else {
+                    <small class="mt-1 block text-xs text-theme-muted">Example: name&#64;bank</small>
+                  }
+                </div>
+
+                <p-button
+                  type="submit"
+                  label="Continue to Confirmation"
+                  icon="pi pi-arrow-right"
+                  styleClass="w-full !py-3 !font-semibold sm:w-auto"
+                />
+              </form>
+            </section>
+          }
+        </div>
+        <div class="lg:col-span-5 xl:col-span-4">
+          <app-payment-summary-sidebar />
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<p-dialog
+  header="Confirm Payment"
+  [visible]="confirmVisible()"
+  (visibleChange)="confirmVisible.set($event)"
+  [modal]="true"
+  [closable]="!isProcessing()"
+  [style]="{ width: '28rem' }"
+  styleClass="rounded-2xl"
+>
+  <div class="space-y-4 text-sm">
+    <p>
+      You are about to pay
+      <strong class="data-value">{{ formatInr(amountPayable) }}</strong>
+      for <strong>{{ summary.billCount }}</strong> bill(s).
+    </p>
+
+    <div class="max-h-56 overflow-y-auto rounded-xl border border-theme bg-surface-elevated p-3">
+      <p class="mb-2 text-xs font-bold uppercase tracking-wide text-theme-muted">Selected Bills</p>
+      <div class="space-y-2">
+        @for (bill of selectedBills; track bill.billNumber) {
+          <div class="grid gap-1 rounded-lg bg-surface px-3 py-2 sm:grid-cols-3 sm:items-center">
+            <span class="data-value text-xs font-semibold text-theme">{{ bill.billNumber }}</span>
+            <span class="text-xs text-theme-muted">{{ bill.billPeriod }}</span>
+            <span class="data-value text-xs font-bold sm:text-right">
+              {{ formatInr(bill.payableAmount) }}
+            </span>
+          </div>
+        }
+      </div>
+      <div class="mt-3 flex items-center justify-between border-t border-theme pt-3 text-xs font-bold text-theme">
+        <span>Selected bill total</span>
+        <span class="data-value">{{ formatInr(selectedBillTotal) }}</span>
+      </div>
+    </div>
+
+    <ul class="space-y-1 rounded-xl bg-surface-elevated p-3 text-theme-muted">
+      <li><span class="font-medium text-theme">Method:</span> {{ paymentMethodLabel }}</li>
+      <li>
+        <span class="font-medium text-theme">Bill total:</span>
+        <span class="data-value">{{ formatInr(selectedBillTotal) }}</span>
+      </li>
+      <li>
+        <span class="font-medium text-theme">Convenience charge:</span>
+        <span class="data-value">{{ formatInr(summary.convenienceCharges) }}</span>
+      </li>
+      <li>
+        <span class="font-medium text-theme">Amount payable:</span>
+        <span class="data-value">{{ formatInr(amountPayable) }}</span>
+      </li>
+      @if (pendingCard()) {
+        <li><span class="font-medium text-theme">Card ending:</span> **** {{ cardLastFour }}</li>
+      }
+      @if (pendingUpiId()) {
+        <li class="flex flex-wrap items-baseline gap-x-2">
+          <span class="font-medium text-theme">UPI ID:</span>
+          <span class="data-value">{{ pendingUpiId() }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+  <ng-template #footer>
+    <div class="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <p-button
+        label="Cancel"
+        [outlined]="true"
+        severity="secondary"
+        styleClass="w-full sm:w-auto"
+        (onClick)="cancelConfirm()"
+      />
+      <p-button
+        label="Confirm Payment"
+        icon="pi pi-check"
+        styleClass="w-full !font-semibold sm:w-auto"
+        (onClick)="confirmPayment()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

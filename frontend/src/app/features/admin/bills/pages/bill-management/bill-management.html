@@ -1,0 +1,367 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Bills</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Bill Management</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Search and view customer bill history.
+        </p>
+      </div>
+      <p-button
+        label="Add Bill"
+        icon="pi pi-plus"
+        routerLink="/admin/bills/add"
+        styleClass="shrink-0 self-start !font-semibold"
+      />
+    </header>
+
+    <section class="admin-form-card admin-form-card--overlays mb-6 overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+      <div class="admin-form-card__header">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+          <i class="pi pi-search text-lg" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="font-heading text-lg font-bold text-theme">Search Customer</h2>
+          <p class="text-sm text-theme-muted">Search by Customer ID or Consumer Number</p>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <label class="admin-label" for="billSearch">Customer ID / Consumer Number</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <p-autocomplete
+            inputId="billSearch"
+            class="min-w-0 flex-1"
+            [(ngModel)]="searchModel"
+            (ngModelChange)="onSearchInputChange($event)"
+            [suggestions]="searchSuggestions"
+            (completeMethod)="searchCustomers($event)"
+            (onSelect)="onSearchSelected($event)"
+            (onClear)="onSearchCleared()"
+            optionLabel="displayLabel"
+            placeholder="e.g. CUS10234 or CN10023456789"
+            styleClass="w-full"
+            appendTo="body"
+            [showClear]="true"
+            [minLength]="1"
+          >
+            <ng-template let-item pTemplate="item">
+              <div class="flex flex-col py-0.5">
+                <span class="data-value text-sm font-semibold">{{ item.customerId }} · {{ item.consumerNumber }}</span>
+                <span class="text-xs text-theme-muted">{{ item.customerName }}</span>
+              </div>
+            </ng-template>
+          </p-autocomplete>
+          <p-button label="Search" icon="pi pi-search" (onClick)="runSearch()" styleClass="shrink-0" />
+        </div>
+        <p class="mt-2 text-xs text-theme-muted">Examples: {{ exampleSearch.join(', ') }}</p>
+
+        @if (searchNotFound()) {
+          <div class="not-found-card mt-4 flex items-start gap-3 rounded-2xl p-4">
+            <i class="pi pi-exclamation-triangle mt-0.5 text-xl text-amber-500" aria-hidden="true"></i>
+            <p class="text-sm font-semibold text-theme">Customer or Consumer Number not found.</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (selectedCustomer(); as customer) {
+      <section class="customer-summary mb-6 overflow-hidden rounded-3xl border border-theme shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+            <i class="pi pi-user text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">{{ customer.customerName }}</h2>
+            <p class="text-sm text-theme-muted">{{ customer.customerId }} · {{ customer.consumerNumber }}</p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4 sm:p-8">
+          <div class="summary-stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Type</p>
+            <p class="mt-1 font-semibold text-theme">{{ customer.customerType }}</p>
+          </div>
+          <div class="summary-stat lg:col-span-2">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Address</p>
+            <p class="mt-1 text-sm text-theme">{{ customer.address }}</p>
+          </div>
+          <div class="summary-stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Active Bills</p>
+            <p class="data-value mt-1 text-2xl font-bold" style="color: var(--color-accent)">{{ billSummary().activeBills }}</p>
+          </div>
+          <div class="summary-stat sm:col-span-2 lg:col-span-4">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Total Pending Amount</p>
+            <p
+              class="data-value mt-1 text-2xl font-bold"
+              [class.text-green-600]="billSummary().totalPendingAmount === 0"
+              [class.text-red-600]="billSummary().totalPendingAmount > 0"
+            >
+              {{ billSummary().totalPendingAmount | currency: 'INR' : 'symbol' : '1.2-2' }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-toolbar mb-6 rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5" aria-label="Bill filters">
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Filter Bill History</p>
+          <p-button label="Reset Filters" icon="pi pi-filter-slash" [outlined]="true" size="small" (onClick)="resetFilters()" />
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label class="mb-1.5 block text-sm font-semibold text-theme" for="periodFilter">Billing Period</label>
+            <p-select
+              inputId="periodFilter"
+              [ngModel]="filters().periodRange"
+              (ngModelChange)="updateFilter('periodRange', $event)"
+              [options]="periodOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+              appendTo="body"
+            />
+          </div>
+
+          @if (showCustomYear()) {
+            <div>
+              <label class="mb-1.5 block text-sm font-semibold text-theme" for="customYear">Year</label>
+              <p-select
+                inputId="customYear"
+                [ngModel]="filters().customYear"
+                (ngModelChange)="updateFilter('customYear', $event)"
+                [options]="customYearOptions"
+                optionLabel="label"
+                optionValue="value"
+                styleClass="w-full"
+                appendTo="body"
+              />
+            </div>
+          }
+
+          <div>
+            <label class="mb-1.5 block text-sm font-semibold text-theme" for="paymentFilter">Payment Status</label>
+            <p-select
+              inputId="paymentFilter"
+              [ngModel]="filters().paymentStatus"
+              (ngModelChange)="updateFilter('paymentStatus', $event)"
+              [options]="paymentOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+              appendTo="body"
+            />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-semibold text-theme" for="sortBy">Sort By</label>
+            <p-select
+              inputId="sortBy"
+              [ngModel]="filters().sortBy"
+              (ngModelChange)="updateFilter('sortBy', $event)"
+              [options]="sortByOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+              appendTo="body"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-6 flex flex-wrap gap-3">
+        <p-button
+          label="Export PDF"
+          icon="pi pi-file-pdf"
+          [outlined]="true"
+          [loading]="exporting() === 'pdf'"
+          [disabled]="filteredBills().length === 0 || !!exporting()"
+          (onClick)="exportHistory('pdf')"
+        />
+        <p-button
+          label="Export CSV"
+          icon="pi pi-file-excel"
+          [outlined]="true"
+          severity="secondary"
+          [loading]="exporting() === 'csv'"
+          [disabled]="filteredBills().length === 0 || !!exporting()"
+          (onClick)="exportHistory('csv')"
+        />
+        <span class="self-center text-xs text-theme-muted">
+          Exports {{ filteredBills().length }} filtered record(s)
+        </span>
+      </section>
+
+      <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Bill history">
+        @if (loading()) {
+          <div class="space-y-3 p-6">
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+              <p-skeleton height="2.5rem" />
+            }
+          </div>
+        } @else if (isEmpty()) {
+          <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+              <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-heading text-xl font-bold text-theme">No bill history available</h3>
+            <p class="mt-2 max-w-sm text-sm text-theme-muted">Try adjusting filters or add a new bill for this customer.</p>
+            <p-button label="Add Bill" icon="pi pi-plus" routerLink="/admin/bills/add" styleClass="mt-6 !font-semibold" />
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <p-table
+              [value]="filteredBills()"
+              [rows]="10"
+              [paginator]="true"
+              [rowsPerPageOptions]="[10, 20, 50]"
+              styleClass="bill-history-table p-datatable-striped"
+              [tableStyle]="{ 'min-width': '72rem' }"
+              [sortMode]="'single'"
+              sortField="billDateSort"
+              [sortOrder]="-1"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th pSortableColumn="billId">Bill ID <p-sortIcon field="billId" /></th>
+                  <th pSortableColumn="billingPeriodSort">Billing Period <p-sortIcon field="billingPeriodSort" /></th>
+                  <th pSortableColumn="billDateSort">Bill Date <p-sortIcon field="billDateSort" /></th>
+                  <th pSortableColumn="dueDateSort">Due Date <p-sortIcon field="dueDateSort" /></th>
+                  <th pSortableColumn="billAmount">Bill Amount <p-sortIcon field="billAmount" /></th>
+                  <th>Late Fee</th>
+                  <th>Payment Status</th>
+                  <th>Payment Date</th>
+                  <th style="width: 9rem">Actions</th>
+                </tr>
+              </ng-template>
+
+              <ng-template pTemplate="body" let-row>
+                <tr>
+                  <td><span class="data-value text-xs font-bold">{{ row.billId }}</span></td>
+                  <td class="text-sm font-medium text-theme">{{ row.billingPeriod }}</td>
+                  <td class="text-sm text-theme">{{ row.billDate }}</td>
+                  <td class="text-sm text-theme">{{ row.dueDate }}</td>
+                  <td><span class="data-value text-sm font-semibold">{{ row.billAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</span></td>
+                  <td><span class="data-value text-sm">{{ row.lateFee | currency: 'INR' : 'symbol' : '1.2-2' }}</span></td>
+                  <td>
+                    <p-tag [value]="row.paymentStatus" [severity]="paymentSeverity(row.paymentStatus)" [rounded]="true" styleClass="!text-xs" />
+                  </td>
+                  <td class="text-sm text-theme">{{ row.paymentDate ?? '—' }}</td>
+                  <td>
+                    <div class="table-actions-col flex flex-col gap-1">
+                      <p-button label="View" icon="pi pi-eye" [text]="true" size="small" (onClick)="viewDetails(row)" />
+                      <p-button
+                        label="PDF"
+                        icon="pi pi-download"
+                        [text]="true"
+                        size="small"
+                        [loading]="downloadingBillId() === row.billId"
+                        (onClick)="downloadBillPdf(row)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        }
+      </section>
+    } @else if (!loading()) {
+      <section class="rounded-3xl border border-dashed border-theme bg-surface/60 px-6 py-16 text-center shadow-theme-soft">
+        <i class="pi pi-search mb-4 text-4xl text-theme-muted" aria-hidden="true"></i>
+        <h3 class="font-heading text-lg font-bold text-theme">Search to view bill history</h3>
+        <p class="mt-2 text-sm text-theme-muted">Enter a Customer ID or Consumer Number to get started.</p>
+      </section>
+    }
+  </div>
+</div>
+
+<p-dialog
+  header="Bill Details"
+  [visible]="detailVisible()"
+  (visibleChange)="detailVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '40rem' }"
+  styleClass="rounded-2xl bill-detail-dialog"
+>
+  @if (selectedBill(); as bill) {
+    <div class="space-y-5">
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4 text-center">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Bill ID</p>
+        <p class="data-value mt-1 text-2xl font-bold" style="color: var(--color-accent)">{{ bill.billId }}</p>
+      </div>
+
+      <dl class="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-theme-muted">Consumer Number</dt>
+          <dd class="data-value mt-0.5 font-semibold">{{ bill.consumerNumber }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Billing Period</dt>
+          <dd class="mt-0.5 font-semibold text-theme">{{ bill.billingPeriod }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Bill Date</dt>
+          <dd class="mt-0.5 text-theme">{{ bill.billDate }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Due Date</dt>
+          <dd class="mt-0.5 text-theme">{{ bill.dueDate }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-theme-muted">Disconnection Date</dt>
+          <dd class="mt-0.5 text-theme">{{ bill.disconnectionDate }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Bill Amount</dt>
+          <dd class="data-value mt-0.5 font-semibold">{{ bill.billAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Late Fee</dt>
+          <dd class="data-value mt-0.5">{{ bill.lateFee | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Payment Status</dt>
+          <dd class="mt-1">
+            <p-tag [value]="bill.paymentStatus" [severity]="paymentSeverity(bill.paymentStatus)" [rounded]="true" />
+          </dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Payment Date</dt>
+          <dd class="mt-0.5 text-theme">{{ bill.paymentDate ?? '—' }}</dd>
+        </div>
+      </dl>
+
+      <div class="rounded-2xl border border-theme p-4">
+        <p class="mb-3 text-xs font-bold uppercase tracking-wide text-theme-muted">Tax Breakdown</p>
+        <ul class="space-y-2 text-sm">
+          @for (line of bill.taxBreakdown; track line.label) {
+            <li class="flex justify-between gap-4">
+              <span class="text-theme-muted">{{ line.label }}</span>
+              <span class="data-value font-semibold">{{ line.amount | currency: 'INR' : 'symbol' : '1.2-2' }}</span>
+            </li>
+          }
+        </ul>
+        <div class="mt-4 flex justify-between border-t border-theme pt-3">
+          <span class="font-bold text-theme">Total Amount</span>
+          <span class="data-value text-lg font-bold" style="color: var(--color-accent)">
+            {{ bill.totalAmount | currency: 'INR' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Close" [outlined]="true" (onClick)="detailVisible.set(false)" />
+  </ng-template>
+</p-dialog>

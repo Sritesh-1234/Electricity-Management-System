@@ -1,0 +1,280 @@
+<p-toast position="top-right" />
+
+<div class="register-page min-h-screen lg:grid lg:grid-cols-2">
+  <aside class="register-hero relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between">
+    <div class="absolute inset-0 register-hero-bg" aria-hidden="true"></div>
+    <div class="absolute -left-20 top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-10 right-10 h-72 w-72 rounded-full bg-purple-300/20 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex flex-col gap-10 p-10 xl:p-14">
+      <a routerLink="/" class="inline-flex items-center gap-3 no-underline">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl register-hero-logo shadow-lg backdrop-blur-sm">
+          <i class="pi pi-bolt text-xl" aria-hidden="true"></i>
+        </div>
+        <span class="font-heading text-lg font-bold text-white">{{ projectName }}</span>
+      </a>
+
+      <div>
+        <h1 class="font-heading text-4xl font-bold leading-tight text-white xl:text-5xl">
+          Join Voltix Today
+        </h1>
+        <p class="mt-4 max-w-md text-base leading-relaxed text-white/90">
+          Create your customer account and manage bills, complaints, and payments seamlessly.
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        @for (feature of heroFeatures; track feature.label) {
+          <div class="register-feature-chip flex items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md">
+            <i [class]="feature.icon + ' text-lg text-white/90'" aria-hidden="true"></i>
+            <span class="text-sm font-semibold text-white">{{ feature.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <p class="relative z-10 p-10 text-sm text-white/75 xl:p-14">
+      Trusted by thousands of electricity consumers across Gujarat.
+    </p>
+  </aside>
+
+  <div class="register-hero-mobile relative overflow-hidden px-6 py-8 lg:hidden">
+    <div class="absolute inset-0 register-hero-bg" aria-hidden="true"></div>
+    <div class="relative z-10 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl register-hero-logo">
+        <i class="pi pi-bolt text-xl" aria-hidden="true"></i>
+      </div>
+      <h1 class="font-heading text-2xl font-bold text-white">Create Your Account</h1>
+      <p class="mt-2 text-sm text-white/90">Join the Voltix electricity management portal</p>
+    </div>
+  </div>
+
+  <main class="register-form-panel flex flex-col justify-center px-4 py-8 sm:px-8 lg:px-12 xl:px-16">
+    <div class="mx-auto w-full max-w-xl">
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="font-heading text-2xl font-bold text-theme sm:text-3xl">Create Account</h2>
+          <p class="mt-1 text-sm text-theme-muted">Register your electricity consumer account</p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <app-theme-toggle />
+          <a routerLink="/" class="hidden items-center gap-1 text-sm font-medium text-theme-muted transition hover:text-[var(--color-accent)] sm:inline-flex">
+            <i class="pi pi-arrow-left text-xs" aria-hidden="true"></i>
+            Home
+          </a>
+        </div>
+      </div>
+
+      <p class="mb-6 text-sm text-theme-muted">
+        Already have an account?
+        <a routerLink="/login" class="font-semibold text-[var(--color-accent)] hover:underline">Login</a>
+      </p>
+
+      <div class="register-form-card rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8">
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-8" novalidate>
+          <section aria-labelledby="section-consumer">
+            <div class="register-section-header mb-5 flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl action-icon-violet">
+                <i class="pi pi-id-card text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 id="section-consumer" class="font-heading text-lg font-bold text-theme">Consumer Details</h3>
+                <p class="text-xs text-theme-muted">Your electricity connection information</p>
+              </div>
+            </div>
+
+            <div class="grid gap-5">
+              <div>
+                <p-floatlabel variant="on">
+                  <p-iconfield iconPosition="left" class="w-full">
+                    <p-inputicon class="pi pi-user" />
+                    <input pInputText id="fullName" formControlName="fullName" maxlength="50" class="w-full" [class.p-invalid]="isInvalid('fullName')" />
+                  </p-iconfield>
+                  <label for="fullName">Full Name *</label>
+                </p-floatlabel>
+                @if (isInvalid('fullName')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('fullName') }}</small>
+                }
+              </div>
+
+              <div>
+                <p-floatlabel variant="on">
+                  <textarea pTextarea id="address" formControlName="address" rows="3" class="w-full" [class.p-invalid]="isInvalid('address')"></textarea>
+                  <label for="address">Address *</label>
+                </p-floatlabel>
+                @if (isInvalid('address')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('address') }}</small>
+                }
+              </div>
+            </div>
+          </section>
+
+          <p-divider />
+
+          <section aria-labelledby="section-contact">
+            <div class="register-section-header mb-5 flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl action-icon-blue">
+                <i class="pi pi-envelope text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 id="section-contact" class="font-heading text-lg font-bold text-theme">Contact Details</h3>
+                <p class="text-xs text-theme-muted">How we can reach you</p>
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2 lg:col-span-1">
+                <p-floatlabel variant="on">
+                  <p-iconfield iconPosition="left" class="w-full">
+                    <p-inputicon class="pi pi-at" />
+                    <input pInputText id="email" type="email" formControlName="email" class="w-full" [class.p-invalid]="isInvalid('email')" />
+                  </p-iconfield>
+                  <label for="email">Email *</label>
+                </p-floatlabel>
+                @if (isInvalid('email')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('email') }}</small>
+                } @else if (isValid('email')) {
+                  <small class="register-success mt-1.5"><i class="pi pi-check-circle text-xs"></i> Email format valid</small>
+                }
+              </div>
+
+              <div>
+                <p-floatlabel variant="on">
+                  <p-iconfield iconPosition="left" class="w-full">
+                    <p-inputicon class="pi pi-phone" />
+                    <input pInputText id="mobileNumber" formControlName="mobileNumber" inputmode="numeric" maxlength="10" class="w-full data-value" [class.p-invalid]="isInvalid('mobileNumber')" />
+                  </p-iconfield>
+                  <label for="mobileNumber">Mobile Number *</label>
+                </p-floatlabel>
+                @if (isInvalid('mobileNumber')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('mobileNumber') }}</small>
+                } @else if (isValid('mobileNumber')) {
+                  <small class="register-success mt-1.5"><i class="pi pi-check-circle text-xs"></i> Mobile number valid</small>
+                }
+              </div>
+            </div>
+          </section>
+
+          <p-divider />
+
+          <section aria-labelledby="section-account">
+            <div class="register-section-header mb-5 flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl action-icon-emerald">
+                <i class="pi pi-cog text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 id="section-account" class="font-heading text-lg font-bold text-theme">Account Setup</h3>
+                <p class="text-xs text-theme-muted">Service type and login credentials</p>
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="customerType" class="mb-1.5 block text-sm font-medium text-theme">Customer Type *</label>
+                <p-select inputId="customerType" formControlName="customerType" [options]="customerTypes" optionLabel="label" optionValue="value" placeholder="Residential / Commercial" styleClass="w-full" [class.p-invalid]="isInvalid('customerType')" />
+                @if (isInvalid('customerType')) { <small class="register-error mt-1.5">{{ getErrorMessage('customerType') }}</small> }
+              </div>
+              <div>
+                <label for="electricitySection" class="mb-1.5 block text-sm font-medium text-theme">Electrical Section *</label>
+                <p-select inputId="electricitySection" formControlName="electricitySection" [options]="electricitySections" optionLabel="label" optionValue="value" placeholder="Office / Region" styleClass="w-full" [class.p-invalid]="isInvalid('electricitySection')" />
+                @if (isInvalid('electricitySection')) { <small class="register-error mt-1.5">{{ getErrorMessage('electricitySection') }}</small> }
+              </div>
+              <div class="sm:col-span-2">
+                <p-floatlabel variant="on">
+                  <p-iconfield iconPosition="left" class="w-full">
+                    <p-inputicon class="pi pi-user-edit" />
+                    <input pInputText id="userId" formControlName="userId" maxlength="20" class="w-full data-value" [class.p-invalid]="isInvalid('userId')" />
+                  </p-iconfield>
+                  <label for="userId">User ID *</label>
+                </p-floatlabel>
+                @if (isInvalid('userId')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('userId') }}</small>
+                } @else if (isValid('userId')) {
+                  <small class="register-success mt-1.5"><i class="pi pi-check-circle text-xs"></i> User ID available</small>
+                }
+              </div>
+            </div>
+          </section>
+
+          <p-divider />
+
+          <section aria-labelledby="section-security">
+            <div class="register-section-header mb-5 flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl action-icon-amber">
+                <i class="pi pi-lock text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 id="section-security" class="font-heading text-lg font-bold text-theme">Security</h3>
+                <p class="text-xs text-theme-muted">Create a strong password for your account</p>
+              </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <p-floatlabel variant="on">
+                  <p-password inputId="password" formControlName="password" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" [class.p-invalid]="isInvalid('password')" />
+                  <label for="password">Password *</label>
+                </p-floatlabel>
+                @if (passwordStrength; as strength) {
+                  <div class="mt-2">
+                    <div class="mb-1 flex items-center justify-between text-xs">
+                      <span class="text-theme-muted">Password strength</span>
+                      <span [class.text-red-500]="strength.label === 'Weak'" [class.text-amber-500]="strength.label === 'Medium'" [class.text-emerald-600]="strength.label === 'Strong'">
+                        {{ strength.label === 'Strong' ? '✓ Strong Password' : strength.label }}
+                      </span>
+                    </div>
+                    <div class="h-1.5 overflow-hidden rounded-full bg-surface-elevated">
+                      <div class="h-full rounded-full transition-all duration-300" [class]="strength.barClass" [style.width.%]="strength.percent"></div>
+                    </div>
+                  </div>
+                }
+                @if (isInvalid('password')) { <small class="register-error mt-1.5">{{ getErrorMessage('password') }}</small> }
+              </div>
+              <div>
+                <p-floatlabel variant="on">
+                  <p-password inputId="confirmPassword" formControlName="confirmPassword" [toggleMask]="true" [feedback]="false" styleClass="w-full" inputStyleClass="w-full" [class.p-invalid]="isInvalid('confirmPassword')" />
+                  <label for="confirmPassword">Confirm Password *</label>
+                </p-floatlabel>
+                @if (isInvalid('confirmPassword')) {
+                  <small class="register-error mt-1.5">{{ getErrorMessage('confirmPassword') }}</small>
+                } @else if (isValid('confirmPassword')) {
+                  <small class="register-success mt-1.5"><i class="pi pi-check-circle text-xs"></i> Passwords match</small>
+                }
+              </div>
+            </div>
+          </section>
+
+          <div class="flex flex-col-reverse gap-3 border-t border-theme pt-6 sm:flex-row sm:justify-end">
+            <p-button type="button" label="Reset Form" icon="pi pi-refresh" [outlined]="true" severity="secondary" styleClass="w-full sm:w-auto" (onClick)="resetForm()" />
+            <p-button type="submit" label="Create Account" icon="pi pi-user-plus" styleClass="w-full !font-semibold sm:w-auto" [loading]="isSubmitting" [disabled]="registerForm.invalid || isSubmitting" />
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<p-dialog header="Registration Complete" [visible]="successVisible()" (visibleChange)="successVisible.set($event)" [modal]="true" [style]="{ width: '28rem' }" styleClass="rounded-2xl">
+  @if (registrationResult(); as result) {
+    <div class="space-y-4 text-center">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+        <i class="pi pi-check text-3xl" aria-hidden="true"></i>
+      </div>
+      <h2 class="font-heading text-xl font-bold text-theme">Registration Successful</h2>
+      <div class="rounded-xl bg-surface-elevated p-4 text-left text-sm">
+        <p class="text-xs font-bold uppercase text-theme-muted">Customer ID</p>
+        <p class="data-value mt-1 text-lg font-bold" style="color: var(--color-accent)">{{ result.customerId }}</p>
+        <dl class="mt-3 grid gap-2">
+          <div class="flex justify-between gap-2"><dt class="text-theme-muted">Name</dt><dd class="font-medium text-theme">{{ result.customerName }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="text-theme-muted">Email</dt><dd class="data-value text-xs text-theme">{{ result.email }}</dd></div>
+        </dl>
+      </div>
+    </div>
+  }
+  <ng-template #footer>
+    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+      <p-button label="Go to Login" icon="pi pi-sign-in" [outlined]="true" (onClick)="goToLogin()" />
+      <p-button label="Go to Home" icon="pi pi-home" styleClass="!font-semibold" (onClick)="goToHome()" />
+    </div>
+  </ng-template>
+</p-dialog>

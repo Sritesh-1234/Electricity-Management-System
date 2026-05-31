@@ -1,0 +1,320 @@
+:host {
+  display: block;
+}
+
+.landing-page {
+  background: var(--gradient-page);
+}
+
+.landing-hero-glow {
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 50% -10%,
+      color-mix(in srgb, var(--color-accent, #7c3aed) 16%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 85% 40%,
+      color-mix(in srgb, #a78bfa 12%, transparent),
+      transparent 70%
+    );
+}
+
+.landing-hero-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+}
+
+.landing-hero-blob--right {
+  top: 2.5rem;
+  right: -8rem;
+  width: 24rem;
+  height: 24rem;
+  background: color-mix(in srgb, #c4b5fd 28%, transparent);
+  animation: landing-float 8s ease-in-out infinite;
+}
+
+.landing-hero-blob--left {
+  bottom: 0;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  background: color-mix(in srgb, #ddd6fe 35%, transparent);
+  animation: landing-float 10s ease-in-out infinite reverse;
+}
+
+.landing-hero-blob--center {
+  top: 45%;
+  left: 50%;
+  width: 20rem;
+  height: 20rem;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  animation: landing-pulse 12s ease-in-out infinite;
+}
+
+.landing-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-border) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-border) 35%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 75%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.landing-hero-visual__inner {
+  position: relative;
+  overflow: visible;
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border));
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-surface) 92%, #ede9fe),
+      color-mix(in srgb, var(--color-surface) 88%, #f5f3ff)
+    );
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1px color-mix(in srgb, white 40%, transparent) inset;
+  padding: 1.25rem;
+}
+
+.landing-hero-visual__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+
+@media (min-width: 1024px) {
+  .landing-hero-visual__inner {
+    padding: 1.5rem;
+  }
+
+  .landing-hero-visual__header {
+    justify-content: space-between;
+  }
+}
+
+.landing-hero-visual__canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, white 55%, transparent);
+  aspect-ratio: 4 / 3;
+  min-height: 220px;
+}
+
+.landing-hero-visual__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.landing-hero-visual__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, var(--color-border));
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  box-shadow: var(--shadow-soft, 0 4px 12px rgb(0 0 0 / 0.06));
+  white-space: nowrap;
+}
+
+.landing-hero-visual__badge i {
+  color: var(--color-accent);
+  font-size: 0.75rem;
+}
+
+.landing-hero-highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 479px) {
+  .landing-hero-highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+.landing-hero-highlight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  padding: 0.5rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.landing-hero-highlight:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+}
+
+.landing-hero-highlight__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-size: 0.7rem;
+}
+
+:host ::ng-deep .landing-hero-cta {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+:host ::ng-deep .landing-hero-cta:hover {
+  transform: translateY(-2px);
+}
+
+:host ::ng-deep .landing-hero-cta--primary:hover {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+:host ::ng-deep .landing-hero-cta--secondary:hover {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.landing-benefit-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.landing-benefit-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+  border-color: color-mix(in srgb, var(--color-accent) 28%, var(--color-border));
+}
+
+.landing-stat-card {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.landing-cta-section {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 45%, #7c3aed 100%);
+}
+
+:host ::ng-deep .landing-cta-btn--primary {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #5b21b6 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+:host ::ng-deep .landing-cta-btn--primary:enabled:hover {
+  background: #f5f3ff !important;
+  border-color: #f5f3ff !important;
+  color: #7c3aed !important;
+}
+
+:host ::ng-deep .landing-cta-btn--secondary {
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+:host ::ng-deep .landing-cta-btn--secondary:enabled:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+.landing-feature-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.landing-feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card);
+  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+}
+
+.landing-role-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.landing-role-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes landing-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+.dark .landing-hero-visual__inner {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-surface) 92%, #2e1065),
+      color-mix(in srgb, var(--color-surface) 88%, #1e1b4b)
+    );
+}
+
+.dark .landing-hero-visual__canvas {
+  background: color-mix(in srgb, var(--color-surface) 70%, #1e1b4b);
+}

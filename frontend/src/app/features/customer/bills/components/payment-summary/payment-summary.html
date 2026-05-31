@@ -1,0 +1,43 @@
+<aside
+  class="lg:sticky lg:top-24 rounded-3xl border border-theme bg-surface shadow-theme-card overflow-hidden"
+  aria-label="Payment summary"
+>
+  <div class="h-1.5 w-full bg-accent-gradient"></div>
+
+  <div class="p-5 sm:p-6">
+    <h2 class="font-heading text-lg font-bold text-theme">Payment Summary</h2>
+    <p class="mt-1 text-sm text-theme-muted">Selected bills for payment</p>
+
+    <p-divider />
+
+    <dl class="space-y-4">
+      <div class="flex justify-between text-sm">
+        <dt class="text-theme-muted">Selected Bills</dt>
+        <dd class="font-bold text-theme">{{ summary().selectedCount }}</dd>
+      </div>
+      <div class="flex justify-between text-sm">
+        <dt class="text-theme-muted">Pending Bills</dt>
+        <dd class="font-bold text-theme">{{ summary().pendingBills }}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 rounded-2xl border border-theme bg-hero-gradient p-5">
+      <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Total Payable</p>
+      <p
+        class="data-value mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+        style="color: var(--color-accent)"
+      >
+        ₹{{ summary().totalPayable | number: '1.2-2' }}
+      </p>
+    </div>
+
+    <p-button
+      label="Proceed to Pay"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="mt-6 w-full !py-3 !font-semibold"
+      [disabled]="summary().selectedCount === 0"
+      (onClick)="onProceed()"
+    />
+  </div>
+</aside>

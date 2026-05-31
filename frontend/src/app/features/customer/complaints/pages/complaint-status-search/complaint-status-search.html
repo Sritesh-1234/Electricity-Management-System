@@ -1,0 +1,149 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-[90rem] px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 space-y-3 sm:mb-10">
+      <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+        <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <a routerLink="/customer/complaints" class="font-medium transition hover:text-[var(--color-accent)]"
+          >Complaints</a
+        >
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <span class="font-semibold text-theme">Status</span>
+      </nav>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Track Complaint</h1>
+      <p class="text-base text-theme-muted">Track your registered complaint status</p>
+    </header>
+
+    <section
+      class="rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8"
+      aria-label="Search complaint"
+    >
+      <h2 class="font-heading text-lg font-bold text-theme">Search by Complaint ID</h2>
+      <p class="mt-1 text-sm text-theme-muted">Enter your complaint reference number (e.g. CMP123456)</p>
+
+      <div class="mt-6 grid gap-4 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-5">
+          <label class="mb-1.5 block text-sm font-medium text-theme" for="complaintIdSearch">Complaint ID</label>
+          <p-iconfield iconPosition="left" class="w-full">
+            <p-inputicon class="pi pi-search" />
+            <input
+              pInputText
+              id="complaintIdSearch"
+              [(ngModel)]="searchId"
+              placeholder="CMP123456"
+              class="w-full data-value uppercase"
+              (keyup.enter)="searchComplaint()"
+            />
+          </p-iconfield>
+        </div>
+
+        <div class="lg:col-span-4">
+          <label class="mb-1.5 block text-sm font-medium text-theme" for="statusFilterSearch">Status Filter</label>
+          <p-select
+            inputId="statusFilterSearch"
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="onStatusFilterChange()"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-2 lg:col-span-3">
+          <p-button
+            label="Search Complaint"
+            icon="pi pi-search"
+            styleClass="!font-semibold w-full sm:w-auto"
+            (onClick)="searchComplaint()"
+          />
+          <p-button
+            label="Reset"
+            icon="pi pi-refresh"
+            [outlined]="true"
+            severity="secondary"
+            (onClick)="resetSearch()"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-label="Recent complaints">
+      <h2 class="font-heading text-xl font-bold text-theme">Recent Complaints</h2>
+      <p class="mt-1 text-sm text-theme-muted">Quick access to your latest service requests</p>
+
+      @if (loadError()) {
+        <div
+          class="mt-6 flex flex-col items-center rounded-3xl border border-theme bg-surface px-6 py-16 text-center shadow-theme-card"
+        >
+          <i class="pi pi-exclamation-triangle mb-4 text-4xl text-amber-500" aria-hidden="true"></i>
+          <p class="text-sm text-theme-muted">{{ loadError() }}</p>
+        </div>
+      } @else if (loading()) {
+        <div class="mt-6 flex justify-center py-20">
+          <i class="pi pi-spin pi-spinner text-3xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+        </div>
+      } @else if (isEmpty()) {
+        <div
+          class="mt-6 flex flex-col items-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card"
+        >
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+            <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-lg font-bold text-theme">No complaints found</h3>
+          <p class="mt-2 text-sm text-theme-muted">Try a different status filter or register a new complaint.</p>
+          <p-button
+            label="Register Complaint"
+            icon="pi pi-plus"
+            styleClass="mt-6"
+            routerLink="/customer/complaints/new"
+          />
+        </div>
+      } @else {
+        <div class="mt-6 overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+          <p-table
+            [value]="recentComplaints()"
+            styleClass="status-table p-datatable-striped"
+            [tableStyle]="{ 'min-width': '40rem' }"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Complaint ID</th>
+                <th>Complaint Type</th>
+                <th>Registered Date</th>
+                <th>Status</th>
+                <th style="width: 7rem">Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-complaint>
+              <tr>
+                <td><span class="data-value font-semibold">{{ complaint.complaintId }}</span></td>
+                <td class="font-medium text-theme">{{ complaint.complaintType }}</td>
+                <td><span class="data-value text-xs">{{ complaint.registeredDate }}</span></td>
+                <td>
+                  <p-tag
+                    [value]="complaint.status"
+                    [severity]="statusSeverity(complaint.status)"
+                    [rounded]="true"
+                  />
+                </td>
+                <td>
+                  <p-button
+                    label="Track"
+                    icon="pi pi-arrow-right"
+                    iconPos="right"
+                    size="small"
+                    [text]="true"
+                    (onClick)="trackComplaint(complaint)"
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+  </div>
+</div>

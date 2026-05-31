@@ -1,0 +1,54 @@
+<section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Selected bills">
+  <div class="border-b border-theme bg-hero-gradient px-5 py-4 sm:px-6">
+    <h2 class="font-heading text-lg font-bold text-theme sm:text-xl">Selected Bills</h2>
+    <p class="mt-1 text-sm text-theme-muted">Review bills included in this payment</p>
+  </div>
+
+  <div class="px-2 pb-4 pt-2 sm:px-4 sm:pb-6">
+  <p-table
+    [value]="bills()"
+    [scrollable]="true"
+    scrollHeight="360px"
+    styleClass="summary-table p-datatable-striped"
+    [tableStyle]="{ 'min-width': '48rem' }"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem">Selected</th>
+        <th>Consumer No.</th>
+        <th>Bill Date</th>
+        <th>Billing Period</th>
+        <th>Bill Amount</th>
+        <th>Due Date</th>
+        <th style="width: 5rem">Remove</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-bill>
+      <tr>
+        <td>
+          <p-tag value="Selected" severity="success" icon="pi pi-check" styleClass="!text-xs" />
+        </td>
+        <td><span class="data-value text-xs">{{ bill.consumerNumber }}</span></td>
+        <td>{{ bill.billDate }}</td>
+        <td class="font-medium">{{ bill.billingPeriod }}</td>
+        <td class="data-value font-bold" style="color: var(--color-accent)">
+          ₹{{ bill.billAmount | number: '1.2-2' }}
+        </td>
+        <td><span class="data-value">{{ bill.dueDate }}</span></td>
+        <td>
+          <p-button
+            icon="pi pi-times"
+            [rounded]="true"
+            [text]="true"
+            severity="danger"
+            size="small"
+            (onClick)="removeBill(bill.billNumber)"
+            [attr.aria-label]="'Remove ' + bill.billNumber"
+          />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  </div>
+</section>

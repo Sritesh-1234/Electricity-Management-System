@@ -1,0 +1,35 @@
+<header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+  <div class="space-y-3">
+    <nav class="flex items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+      <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+      <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+      <span class="font-semibold text-theme">Bill History</span>
+    </nav>
+
+    <div>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Bill History</h1>
+      <p class="mt-2 max-w-xl text-base text-theme-muted">
+        View your electricity usage and payment history
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <p-button
+      label="Download History"
+      icon="pi pi-download"
+      [outlined]="true"
+      severity="secondary"
+      styleClass="!font-semibold shrink-0"
+      [loading]="loading()"
+      (onClick)="onDownloadHistory()"
+    />
+    <p-button
+      label="Refresh"
+      icon="pi pi-refresh"
+      styleClass="!font-semibold shrink-0"
+      [loading]="loading()"
+      (onClick)="onRefresh()"
+    />
+  </div>
+</header>

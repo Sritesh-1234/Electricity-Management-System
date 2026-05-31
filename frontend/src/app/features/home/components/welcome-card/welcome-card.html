@@ -1,0 +1,105 @@
+<section
+  class="relative overflow-hidden rounded-3xl border border-theme bg-hero-gradient p-6 shadow-theme-card sm:p-8 lg:p-10"
+  aria-label="Welcome"
+>
+  <!-- Decorative glow -->
+  <div
+    class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-40 blur-3xl"
+    style="background: var(--purple-300)"
+  ></div>
+  <div
+    class="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full opacity-30 blur-3xl"
+    style="background: var(--purple-200)"
+  ></div>
+
+  <div class="relative grid gap-8 lg:grid-cols-12 lg:items-center">
+    <!-- Left: welcome + account -->
+    <div class="space-y-5 lg:col-span-7">
+      <p class="text-xs font-semibold uppercase tracking-widest text-theme-muted">Customer Dashboard</p>
+
+      <div>
+        <p class="text-base text-theme-muted sm:text-lg">Welcome back,</p>
+        <h1 class="font-heading mt-1 text-3xl font-bold tracking-tight text-theme sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
+          {{ customer().name }}
+          <span class="inline-block" aria-hidden="true">👋</span>
+        </h1>
+        <p class="mt-3 max-w-lg text-sm leading-relaxed text-theme-muted sm:text-base">
+          Manage bills, track consumption, and resolve complaints — all from your secure portal.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        @for (chip of statusChips(); track chip.label) {
+          <span class="chip-badge">
+            <i [class]="chip.icon + ' text-[var(--color-accent)]'" aria-hidden="true"></i>
+            {{ chip.label }}
+          </span>
+        }
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div
+          class="rounded-2xl border border-theme/80 bg-surface/80 p-4 backdrop-blur-sm transition hover:shadow-theme-soft"
+        >
+          <p class="text-[10px] font-bold uppercase tracking-wider text-theme-muted">Customer ID</p>
+          <p class="data-value mt-1.5 text-lg font-semibold text-theme">{{ customer().customerId }}</p>
+        </div>
+        <div
+          class="rounded-2xl border border-theme/80 bg-surface/80 p-4 backdrop-blur-sm transition hover:shadow-theme-soft sm:col-span-1"
+        >
+          <p class="text-[10px] font-bold uppercase tracking-wider text-theme-muted">Billing Address</p>
+          <p class="mt-1.5 text-sm font-medium leading-relaxed text-theme">{{ customer().billingAddress }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: visual + mini stats -->
+    <div class="lg:col-span-5">
+      <div
+        class="rounded-2xl border border-theme/60 bg-surface/70 p-5 shadow-theme-soft backdrop-blur-md sm:p-6"
+      >
+        <div class="mb-5 flex items-center justify-between">
+          <div
+            class="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-gradient shadow-theme-glow sm:h-20 sm:w-20"
+          >
+            <i class="pi pi-bolt text-3xl text-[var(--color-on-accent)] sm:text-4xl" aria-hidden="true"></i>
+          </div>
+          <p-avatar
+            [label]="customer().name.charAt(0)"
+            size="large"
+            shape="circle"
+            styleClass="!h-12 !w-12 !bg-[var(--purple-200)] !text-[var(--color-accent)] font-heading !text-lg"
+          />
+        </div>
+
+        <p class="text-xs font-semibold uppercase tracking-wider text-theme-muted">Account Overview</p>
+
+        <div class="mt-4 space-y-3">
+          <div class="flex items-center justify-between rounded-xl bg-surface-elevated/80 px-4 py-3">
+            <span class="text-sm text-theme-muted">Current Bill</span>
+            <span class="data-value text-sm font-bold" style="color: var(--color-accent)">
+              ₹{{ billOverview().amountDue | number: '1.0-0' }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between rounded-xl bg-surface-elevated/80 px-4 py-3">
+            <span class="text-sm text-theme-muted">Due Date</span>
+            <span class="data-value text-sm font-semibold text-theme">{{ billOverview().dueDate }}</span>
+          </div>
+          <div class="flex items-center justify-between rounded-xl bg-surface-elevated/80 px-4 py-3">
+            <span class="text-sm text-theme-muted">Status</span>
+            <span
+              class="rounded-full px-2.5 py-0.5 text-xs font-bold capitalize"
+              [class]="
+                billOverview().paymentStatus === 'unpaid'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-emerald-100 text-emerald-800'
+              "
+            >
+              {{ billOverview().paymentStatus }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

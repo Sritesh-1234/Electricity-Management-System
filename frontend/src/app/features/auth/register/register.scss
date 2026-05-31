@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+
+.register-page {
+  background: var(--gradient-page);
+}
+
+.register-hero-bg {
+  background: linear-gradient(
+    145deg,
+    #4c1d95 0%,
+    #6d28d9 38%,
+    #7c3aed 72%,
+    #5b21b6 100%
+  );
+}
+
+.register-hero {
+  min-height: 100vh;
+  color: #ffffff;
+}
+
+.register-hero-mobile {
+  border-bottom: 1px solid var(--color-border);
+  color: #ffffff;
+}
+
+.register-form-panel {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+}
+
+.register-form-card {
+  backdrop-filter: blur(8px);
+}
+
+.register-feature-chip {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.register-feature-chip:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.register-hero-logo {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.register-section-header {
+  padding-bottom: 0.25rem;
+}
+
+.register-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #dc2626;
+}
+
+.register-success {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #059669;
+}
+
+.register-strength-weak {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.register-strength-medium {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.register-strength-strong {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+:host ::ng-deep .register-form-card {
+  .p-floatlabel label {
+    font-size: 0.875rem;
+  }
+
+  .p-inputtext,
+  .p-textarea,
+  .p-password input {
+    border-radius: 0.75rem;
+  }
+
+  .p-select {
+    border-radius: 0.75rem;
+  }
+
+  .p-divider-horizontal:before {
+    border-color: var(--color-border);
+  }
+}
+
+@media (max-width: 1023px) {
+  .register-form-panel {
+    min-height: auto;
+  }
+}

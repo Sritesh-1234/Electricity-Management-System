@@ -1,0 +1,30 @@
+<section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+  <div class="summary-panel__header">
+    <h2 class="font-heading text-lg font-bold text-theme">Complaint Timeline</h2>
+    <p class="mt-0.5 text-xs text-theme-muted">Track complaint progress through resolution</p>
+  </div>
+  <div class="complaint-timeline p-6">
+    <p-timeline [value]="timeline()" align="left">
+      <ng-template #marker let-step>
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-full shadow-md"
+          [class]="timelineMarkerClass(step)"
+        >
+          <i [class]="timelineIcon(step)" aria-hidden="true"></i>
+        </span>
+      </ng-template>
+      <ng-template #content let-step>
+        <div class="timeline-content" [class.timeline-content--done]="step.state === 'done'" [class.timeline-content--active]="step.state === 'active'">
+          <p
+            class="font-heading text-sm font-semibold"
+            [class.text-theme]="step.state !== 'pending'"
+            [class.text-theme-muted]="step.state === 'pending'"
+          >
+            {{ step.label }}
+          </p>
+          <p class="mt-0.5 text-xs text-theme-muted">{{ step.subtext }}</p>
+        </div>
+      </ng-template>
+    </p-timeline>
+  </div>
+</section>

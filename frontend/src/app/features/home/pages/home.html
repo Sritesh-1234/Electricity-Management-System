@@ -1,0 +1,36 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    @if (dashboardView.loading()) {
+      <div class="flex min-h-[40vh] items-center justify-center rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="text-center">
+          <i class="pi pi-spin pi-spinner mb-3 text-3xl text-[var(--color-accent)]" aria-hidden="true"></i>
+          <p class="text-sm text-theme-muted">Loading your dashboard…</p>
+        </div>
+      </div>
+    } @else if (dashboardView.loadError()) {
+      <div class="flex min-h-[40vh] flex-col items-center justify-center rounded-3xl border border-theme bg-surface p-8 text-center shadow-theme-card">
+        <i class="pi pi-exclamation-triangle mb-3 text-3xl text-amber-500" aria-hidden="true"></i>
+        <p class="font-heading text-lg font-bold text-theme">Unable to load dashboard</p>
+        <p class="mt-2 text-sm text-theme-muted">Please check your connection and try again.</p>
+        <p-button label="Retry" icon="pi pi-refresh" styleClass="mt-4" (onClick)="retryLoad()" />
+      </div>
+    } @else {
+    <app-welcome-card />
+
+    <div class="mt-10 sm:mt-12 lg:mt-14">
+      <app-quick-actions />
+    </div>
+
+    <div class="mt-10 grid gap-6 sm:mt-12 lg:mt-14 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-8">
+        <app-current-bill />
+      </div>
+      <div class="lg:col-span-4">
+        <app-profile-settings />
+      </div>
+    </div>
+    }
+  </div>
+</div>

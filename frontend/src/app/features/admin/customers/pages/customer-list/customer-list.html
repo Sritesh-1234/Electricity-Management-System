@@ -1,0 +1,202 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Customers</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Customer Management</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          View customer accounts, credentials, and linked consumer numbers.
+        </p>
+      </div>
+      <p-button
+        label="Add Customer"
+        icon="pi pi-user-plus"
+        routerLink="/admin/customers/new"
+        styleClass="shrink-0 self-start !font-semibold"
+      />
+    </header>
+
+    <section class="filter-toolbar mb-6 rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5" aria-label="Filters">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-theme" for="customerSearch">Search</label>
+          <p-iconfield iconPosition="left" class="w-full">
+            <p-inputicon class="pi pi-search" />
+            <input
+              pInputText
+              id="customerSearch"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+              placeholder="Customer ID, name, email or phone"
+              class="w-full"
+            />
+          </p-iconfield>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-theme" for="typeFilter">Customer Type</label>
+          <p-select
+            inputId="typeFilter"
+            [ngModel]="typeFilter()"
+            (ngModelChange)="typeFilter.set($event)"
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Customer list">
+      @if (loading()) {
+        <div class="space-y-3 p-6">
+          @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+            <p-skeleton height="2.5rem" />
+          }
+        </div>
+      } @else if (loadError()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+            <i class="pi pi-exclamation-triangle text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">Unable to load customers</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">{{ loadError() }}</p>
+        </div>
+      } @else if (isEmpty()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+            <i class="pi pi-users text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">No customers found</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">Try adjusting your search or add a new customer.</p>
+          <p-button label="Add Customer" icon="pi pi-user-plus" routerLink="/admin/customers/new" styleClass="mt-6" />
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <p-table
+            [value]="filteredCustomers()"
+            [rows]="10"
+            [paginator]="true"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            styleClass="customer-list-table p-datatable-striped"
+            [tableStyle]="{ 'min-width': '64rem' }"
+            sortField="customerId"
+            [sortOrder]="1"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th pSortableColumn="customerId">Customer ID <p-sortIcon field="customerId" /></th>
+                <th pSortableColumn="customerName">Name <p-sortIcon field="customerName" /></th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th pSortableColumn="customerType">Type <p-sortIcon field="customerType" /></th>
+                <th>Electrical Section</th>
+                <th>Consumers</th>
+                <th style="width: 10rem">Actions</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-row>
+              <tr>
+                <td><span class="data-value text-xs font-bold">{{ row.customerId }}</span></td>
+                <td class="font-medium text-theme">{{ row.customerName }}</td>
+                <td class="data-value text-xs text-theme">{{ row.email }}</td>
+                <td class="data-value text-sm">{{ row.phone }}</td>
+                <td>
+                  <p-tag [value]="row.customerType" [rounded]="true" styleClass="!text-xs" />
+                </td>
+                <td class="text-sm text-theme">{{ customerElectricalSection(row) }}</td>
+                <td class="text-sm text-theme">{{ consumerCount(row) }}</td>
+                <td>
+                  <div class="table-actions-col flex flex-col gap-1">
+                    <p-button
+                      label="View"
+                      icon="pi pi-eye"
+                      [text]="true"
+                      size="small"
+                      (onClick)="viewCustomer(row)"
+                    />
+                    <p-button
+                      label="Add Consumer"
+                      icon="pi pi-link"
+                      [text]="true"
+                      size="small"
+                      [routerLink]="['/admin/consumers/new']"
+                      [queryParams]="{ customerId: row.customerId }"
+                    />
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<p-dialog
+  header="Customer Details"
+  [visible]="detailVisible()"
+  (visibleChange)="detailVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '36rem' }"
+  styleClass="rounded-2xl"
+>
+  @if (selectedCustomer(); as customer) {
+    <div class="space-y-4">
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+        <p class="data-value mt-1 text-xl font-bold" style="color: var(--color-accent)">{{ customer.customerId }}</p>
+      </div>
+
+      <dl class="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-theme-muted">Customer Name</dt>
+          <dd class="mt-0.5 font-semibold text-theme">{{ customer.customerName }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Customer Type</dt>
+          <dd class="mt-0.5 text-theme">{{ customer.customerType }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Email</dt>
+          <dd class="data-value mt-0.5 text-xs text-theme">{{ customer.email }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Phone</dt>
+          <dd class="data-value mt-0.5 text-theme">{{ customer.phone }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-theme-muted">Electrical Section</dt>
+          <dd class="mt-0.5 text-theme">{{ customerElectricalSection(customer) }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-theme-muted">Linked Consumers</dt>
+          <dd class="mt-2 flex flex-wrap gap-2">
+            @if (customer.consumerNumbers.length) {
+              @for (consumerNumber of customer.consumerNumbers; track consumerNumber) {
+                <span class="data-value rounded-lg bg-surface-elevated px-2 py-1 text-xs font-semibold text-theme">
+                  {{ consumerNumber }}
+                </span>
+              }
+            } @else {
+              <span class="text-theme-muted">N/A</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Close" [outlined]="true" (onClick)="detailVisible.set(false)" />
+  </ng-template>
+</p-dialog>

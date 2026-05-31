@@ -1,0 +1,72 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-sme-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/sme/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">SME</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Complaints</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Assigned Complaints</h1>
+        <p class="max-w-2xl text-base text-theme-muted">View and manage complaints assigned to you.</p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0 self-start">
+        <p-button
+          label="Export PDF"
+          icon="pi pi-file-pdf"
+          [outlined]="true"
+          [loading]="exporting() === 'pdf'"
+          [disabled]="assignedComplaints().length === 0 || !!exporting()"
+          (onClick)="exportList('pdf')"
+        />
+        <p-button
+          label="Export CSV"
+          icon="pi pi-file-excel"
+          [outlined]="true"
+          severity="secondary"
+          [loading]="exporting() === 'csv'"
+          [disabled]="assignedComplaints().length === 0 || !!exporting()"
+          (onClick)="exportList('csv')"
+        />
+      </div>
+    </header>
+
+    <app-sme-complaint-filters
+      class="mb-6 block"
+      [searchForm]="searchForm"
+      [dateRange]="dateRange"
+      (dateRangeChange)="dateRange = $event"
+      (search)="runSearch()"
+      (reset)="resetFilters()"
+    />
+
+    <section class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" aria-label="Complaint statistics">
+      @for (card of statCards; track card.key) {
+        <p-card styleClass="admin-stat-card border border-theme bg-surface shadow-theme-soft rounded-2xl overflow-hidden">
+          <div class="flex items-start gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="card.theme">
+              <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+              @if (loading()) {
+                <p-skeleton width="3rem" height="2rem" styleClass="mt-2" />
+              } @else {
+                <p class="font-heading mt-1 text-2xl font-bold text-theme">{{ getStatValue(card.key) }}</p>
+              }
+            </div>
+          </div>
+        </p-card>
+      }
+    </section>
+
+    <p class="mb-4 text-xs text-theme-muted">
+      Showing {{ assignedComplaints().length }} assigned complaint(s)
+    </p>
+
+    <app-sme-complaint-table [complaints]="assignedComplaints()" [loading]="loading()" />
+  </div>
+</div>

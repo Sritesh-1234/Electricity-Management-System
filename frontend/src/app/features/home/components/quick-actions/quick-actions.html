@@ -1,0 +1,33 @@
+<section aria-label="Quick actions" class="pt-2">
+  <div class="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+    <div>
+      <h2 class="font-heading text-xl font-bold tracking-tight text-theme sm:text-2xl">Quick Actions</h2>
+      <p class="mt-1 text-sm text-theme-muted">Shortcuts to your most used services</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+    @for (action of actions; track action.route; let i = $index) {
+      <a [routerLink]="action.route" class="group block no-underline">
+        <article
+          class="card-lift flex h-full flex-col rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5"
+        >
+          <div
+            class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 group-hover:scale-110 sm:h-14 sm:w-14"
+            [class]="iconThemes[i % iconThemes.length]"
+          >
+            <i [class]="action.icon + ' text-xl sm:text-2xl'" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-sm font-bold text-theme sm:text-base">{{ action.label }}</h3>
+          <p class="mt-1.5 hidden text-xs text-theme-muted sm:block">Tap to open</p>
+          <span
+            class="mt-auto flex items-center gap-1 pt-3 text-xs font-semibold opacity-0 transition group-hover:opacity-100"
+            style="color: var(--color-accent)"
+          >
+            Continue <i class="pi pi-arrow-right text-[10px]" aria-hidden="true"></i>
+          </span>
+        </article>
+      </a>
+    }
+  </div>
+</section>

@@ -1,0 +1,43 @@
+
+package com.voltix.auth.dto.auth;
+
+public class RegisterResponse {
+
+    private Long customerId;
+    private String customerName;
+    private String email;
+    private String consumerNumber;
+    private String message;
+
+    public RegisterResponse() {
+    }
+
+    public RegisterResponse(Long customerId, String customerName, String email,
+                            String consumerNumber, String message) {
+        this.customerId = customerId;
+        this.customerName = customerName;
+        this.email = email;
+        this.consumerNumber = consumerNumber;
+        this.message = message;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getConsumerNumber() {
+        return consumerNumber;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+}

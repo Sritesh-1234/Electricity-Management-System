@@ -1,0 +1,17 @@
+:host ::ng-deep .sme-complaints-table .p-datatable-thead > tr > th {
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+:host ::ng-deep .sme-complaints-table .p-datatable-tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+:host ::ng-deep .sme-complaints-table .p-datatable-tbody > tr:hover {
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface)) !important;
+}

@@ -1,0 +1,28 @@
+<section class="bg-white py-20" aria-label="Statistics">
+  <div class="mx-auto max-w-7xl px-6">
+    <div class="mb-12 text-center">
+      <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">Impact at a Glance</h2>
+      <p class="mx-auto mt-3 max-w-2xl text-slate-600">
+        Trusted metrics that demonstrate platform reliability and scale.
+      </p>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      @for (stat of stats; track stat.label) {
+        <p-card styleClass="text-center shadow-sm border border-slate-200">
+          <div class="flex flex-col items-center gap-3 py-2">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700"
+            >
+              <i [class]="stat.icon + ' text-xl'" aria-hidden="true"></i>
+            </div>
+            <p class="text-3xl font-bold text-slate-900">
+              {{ stat.value }}<span class="text-amber-600">{{ stat.suffix }}</span>
+            </p>
+            <p class="text-sm font-medium text-slate-600">{{ stat.label }}</p>
+          </div>
+        </p-card>
+      }
+    </div>
+  </div>
+</section>

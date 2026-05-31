@@ -1,0 +1,39 @@
+<article
+  class="card-lift flex h-full flex-col rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-6"
+  aria-label="Profile"
+>
+  <p class="text-xs font-bold uppercase tracking-widest text-theme-muted">Your Account</p>
+
+  <div class="mt-5 flex flex-col items-center text-center sm:items-start sm:text-left">
+    <p-avatar
+      [label]="customer().name.charAt(0)"
+      size="xlarge"
+      shape="circle"
+      styleClass="!bg-accent-gradient !text-[var(--color-on-accent)] !text-2xl font-heading shadow-theme-glow"
+    />
+    <h2 class="font-heading mt-4 text-lg font-bold text-theme">{{ customer().name }}</h2>
+    <p class="mt-1 text-sm text-theme-muted">{{ customer().email }}</p>
+    <p class="data-value mt-2 text-xs text-theme-muted">{{ customer().customerId }}</p>
+  </div>
+
+  <div class="mt-6 flex-1 space-y-2 border-t border-theme pt-5">
+    <div class="flex items-center gap-2 text-sm text-theme-muted">
+      <i class="pi pi-map-marker text-[var(--color-accent)]" aria-hidden="true"></i>
+      <span class="line-clamp-2">{{ customer().billingAddress }}</span>
+    </div>
+  </div>
+
+  <p-button
+    label="Edit Profile"
+    icon="pi pi-cog"
+    styleClass="mt-6 w-full !font-semibold"
+    routerLink="/customer/profile"
+  />
+  <p-button
+    label="Change Password"
+    icon="pi pi-lock"
+    [outlined]="true"
+    styleClass="mt-2 w-full"
+    routerLink="/change-password"
+  />
+</article>

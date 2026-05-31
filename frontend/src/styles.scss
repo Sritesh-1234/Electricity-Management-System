@@ -1,0 +1,249 @@
+@use './styles/theme';
+@use './styles/typography';
+
+/* Tailwind utilities are loaded via src/tailwind.css in angular.json */
+@layer theme, base, primeng;
+
+@layer utilities {
+  .bg-theme {
+    background-color: var(--color-bg);
+  }
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+  .bg-surface-elevated {
+    background-color: var(--color-surface-elevated);
+  }
+  .text-theme {
+    color: var(--color-text);
+  }
+  .text-theme-muted {
+    color: var(--color-text-muted);
+  }
+  .border-theme {
+    border-color: var(--color-border);
+  }
+  .shadow-theme-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  .shadow-theme-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-theme-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  .bg-page-gradient {
+    background: var(--gradient-page);
+  }
+  .bg-hero-gradient {
+    background: var(--gradient-hero);
+  }
+  .bg-accent-gradient {
+    background: var(--gradient-accent);
+  }
+}
+
+/* ---------- Dashboard UI polish ---------- */
+
+.glass-nav {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.nav-pill:hover {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+
+.nav-pill-active {
+  background: var(--gradient-accent) !important;
+  color: var(--color-on-accent) !important;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+}
+
+.card-lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.chip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.65);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.dark .chip-badge {
+  background: rgba(42, 30, 77, 0.6);
+}
+
+.action-icon-violet {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(124, 58, 237, 0.05));
+  color: var(--purple-300);
+}
+.action-icon-blue {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05));
+  color: #3b82f6;
+}
+.action-icon-emerald {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+  color: #10b981;
+}
+.action-icon-amber {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+  color: #f59e0b;
+}
+.action-icon-rose {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(244, 63, 94, 0.05));
+  color: #f43f5e;
+}
+
+.nav-active,
+.nav-active-mobile {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-accent) !important;
+}
+
+/* ---------- Admin / SME sidebar navigation ---------- */
+.voltix-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  width: 18rem;
+  border-right: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  padding: 1.25rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft);
+}
+
+.voltix-sidebar-link,
+.voltix-mobile-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.875rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.voltix-sidebar-link {
+  padding: 0.75rem 0.875rem;
+}
+
+.voltix-mobile-nav-link {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.75rem;
+  white-space: nowrap;
+}
+
+.voltix-sidebar-link:hover,
+.voltix-mobile-nav-link:hover {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+
+.voltix-sidebar-link--active {
+  background: var(--gradient-accent) !important;
+  color: var(--color-on-accent) !important;
+  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+}
+
+.voltix-sidebar-link--active i {
+  color: inherit;
+}
+
+/* ---------- Voltix CTA buttons (PrimeNG) ---------- */
+@layer primeng {
+  .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(
+      .p-button-danger
+    ):not(.p-button-secondary):not(.p-button-success):not(.p-button-warn):not(
+      .p-button-info
+    ):not(.p-button-help):not(.p-button-contrast) {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #ffffff;
+  }
+
+  .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(
+      .p-button-danger
+    ):not(.p-button-secondary):not(.p-button-success):not(.p-button-warn):not(
+      .p-button-info
+    ):not(.p-button-help):not(.p-button-contrast):enabled:hover {
+    background: #5b21b6;
+    border-color: #5b21b6;
+    color: #ffffff;
+  }
+
+  .p-button.p-button-outlined:not(.p-button-danger):not(.p-button-secondary):not(
+      .p-button-success
+    ):not(.p-button-warn):not(.p-button-info):not(.p-button-help):not(.p-button-contrast) {
+    border-color: #7c3aed;
+    color: #7c3aed;
+    background: transparent;
+  }
+
+  .p-button.p-button-outlined:not(.p-button-danger):not(.p-button-secondary):not(
+      .p-button-success
+    ):not(.p-button-warn):not(.p-button-info):not(.p-button-help):not(.p-button-contrast):enabled:hover {
+    background: color-mix(in srgb, #7c3aed 10%, transparent);
+    border-color: #7c3aed;
+    color: #7c3aed;
+  }
+}
+
+@media print {
+  app-home-navbar,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  #invoice-print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

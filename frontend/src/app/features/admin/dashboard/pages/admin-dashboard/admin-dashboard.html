@@ -1,0 +1,66 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 space-y-3 sm:mb-10">
+      <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+        <span class="font-semibold text-theme">Admin Dashboard</span>
+      </nav>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Admin Dashboard</h1>
+      <p class="max-w-2xl text-base text-theme-muted">
+        Overview of customers, consumers, billing, and complaints — quick access to common admin tasks.
+      </p>
+    </header>
+
+    @if (loadError(); as errorMessage) {
+      <div class="mb-6 flex flex-col items-center rounded-3xl border border-theme bg-surface p-8 text-center shadow-theme-card">
+        <i class="pi pi-exclamation-triangle mb-3 text-3xl text-amber-500" aria-hidden="true"></i>
+        <p class="text-sm text-theme-muted">{{ errorMessage }}</p>
+        <p-button label="Retry" icon="pi pi-refresh" styleClass="mt-4" (onClick)="retryLoad()" />
+      </div>
+    }
+
+    <section class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Overview statistics">
+      @for (card of statCards; track card.key) {
+        <a [routerLink]="card.route" class="group block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]">
+          <p-card styleClass="admin-stat-card h-full border border-theme bg-surface shadow-theme-soft rounded-2xl overflow-hidden transition group-hover:shadow-theme-card">
+            <div class="flex items-start gap-3">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="card.theme">
+                <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+                @if (loading()) {
+                  <p-skeleton width="3rem" height="2rem" styleClass="mt-2" />
+                } @else {
+                  <p class="font-heading mt-1 text-2xl font-bold text-theme sm:text-3xl">{{ getStatValue(card.key) }}</p>
+                }
+              </div>
+            </div>
+          </p-card>
+        </a>
+      }
+    </section>
+
+    <section aria-label="Quick actions">
+      <h2 class="font-heading mb-4 text-lg font-bold text-theme">Quick Actions</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        @for (action of quickActions; track action.route) {
+          <a
+            [routerLink]="action.route"
+            class="quick-action-card flex gap-4 rounded-3xl border border-theme bg-surface p-5 shadow-theme-soft transition hover:shadow-theme-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" [class]="action.theme">
+              <i [class]="action.icon + ' text-xl'" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-heading font-bold text-theme">{{ action.label }}</p>
+              <p class="mt-1 text-sm text-theme-muted">{{ action.description }}</p>
+            </div>
+            <i class="pi pi-arrow-right ml-auto self-center text-theme-muted" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    </section>
+  </div>
+</div>

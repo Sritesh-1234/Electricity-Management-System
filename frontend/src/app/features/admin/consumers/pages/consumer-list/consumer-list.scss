@@ -1,0 +1,80 @@
+.admin-stat-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-theme-card);
+  }
+}
+
+.filter-toolbar {
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+}
+
+:host ::ng-deep .consumer-list-table .p-datatable-thead > tr > th {
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+:host ::ng-deep .consumer-list-table .p-datatable-tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+:host ::ng-deep .consumer-list-table .p-datatable-tbody > tr:hover {
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface)) !important;
+}
+
+:host ::ng-deep .admin-stat-card .p-card-body {
+  padding: 1.25rem;
+}
+
+:host ::ng-deep .admin-stat-card .p-card-content {
+  padding: 0;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+:host ::ng-deep .connection-select-btn {
+  &.p-selectbutton {
+    display: inline-flex;
+    gap: 0.125rem;
+  }
+
+  .p-togglebutton {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+}
+
+:host ::ng-deep .status-badge {
+  transition: opacity 0.2s ease;
+}
+
+:host ::ng-deep .connection-confirm-dialog {
+  .p-dialog-header {
+    font-family: var(--font-heading);
+  }
+}
+
+:host ::ng-deep .table-actions-col .p-button {
+  justify-content: center;
+}

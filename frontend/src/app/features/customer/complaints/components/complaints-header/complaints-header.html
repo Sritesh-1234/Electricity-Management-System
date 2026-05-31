@@ -1,0 +1,43 @@
+<header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+  <div class="space-y-3">
+    <nav class="flex items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+      <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+      <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+      <span class="font-semibold text-theme">Complaints</span>
+    </nav>
+
+    <div>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">
+        Complaints &amp; Services
+      </h1>
+      <p class="mt-2 max-w-xl text-base text-theme-muted">
+        Track and manage your service requests
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <p-button
+      label="Complaint History"
+      icon="pi pi-history"
+      [outlined]="true"
+      severity="secondary"
+      styleClass="!font-semibold shrink-0"
+      routerLink="/customer/complaints/history"
+    />
+    <p-button
+      label="Track Complaint"
+      icon="pi pi-search"
+      [outlined]="true"
+      severity="secondary"
+      styleClass="!font-semibold shrink-0"
+      routerLink="/customer/complaints/status"
+    />
+    <p-button
+      label="Register Complaint"
+      icon="pi pi-plus"
+      styleClass="!font-semibold shrink-0"
+      routerLink="/customer/complaints/new"
+    />
+  </div>
+</header>

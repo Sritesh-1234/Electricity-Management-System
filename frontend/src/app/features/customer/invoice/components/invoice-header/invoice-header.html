@@ -1,0 +1,25 @@
+@if (invoice(); as inv) {
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex items-center gap-3">
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-gradient text-[var(--color-on-accent)] shadow-md"
+      >
+        <i class="pi pi-bolt text-xl" aria-hidden="true"></i>
+      </div>
+      <div>
+        <p class="font-heading text-sm font-bold text-theme">{{ projectName }}</p>
+        <p class="text-xs text-theme-muted">Government of Gujarat — Electricity Board</p>
+      </div>
+    </div>
+
+    <div class="text-center sm:flex-1">
+      <h1 class="font-heading text-2xl font-bold text-theme sm:text-3xl">Payment Invoice</h1>
+      <p class="mt-1 text-sm text-theme-muted">Electricity Bill Payment Receipt</p>
+    </div>
+
+    <div class="rounded-2xl border border-theme bg-surface/80 px-4 py-3 text-right backdrop-blur-sm sm:min-w-[180px]">
+      <p class="text-[10px] font-bold uppercase tracking-wider text-theme-muted">Invoice Number</p>
+      <p class="data-value mt-1 text-lg font-bold text-theme">{{ inv.invoiceNumber }}</p>
+    </div>
+  </div>
+}

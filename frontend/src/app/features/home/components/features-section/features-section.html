@@ -1,0 +1,26 @@
+<section class="mx-auto max-w-7xl px-6 py-20" aria-label="Features">
+  <div class="mb-12 text-center">
+    <h2 class="text-3xl font-bold text-slate-900 sm:text-4xl">Platform Features</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-slate-600">
+      Everything your team needs to manage electricity services efficiently.
+    </p>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @for (feature of features; track feature.title) {
+      <p-card styleClass="h-full shadow-sm border border-slate-200">
+        <div class="flex flex-col gap-4">
+          <div
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+          >
+            <i [class]="feature.icon + ' text-xl'" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-slate-900">{{ feature.title }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ feature.description }}</p>
+          </div>
+        </div>
+      </p-card>
+    }
+  </div>
+</section>

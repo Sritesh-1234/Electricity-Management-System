@@ -1,0 +1,33 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-[90rem] px-4 py-6 sm:py-8 lg:px-8">
+    <app-complaints-header />
+
+    @if (loadError()) {
+      <div
+        class="mt-10 flex flex-col items-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card"
+      >
+        <i class="pi pi-exclamation-triangle mb-4 text-5xl text-amber-500" aria-hidden="true"></i>
+        <h2 class="font-heading text-2xl font-bold text-theme">Unable to load complaints</h2>
+        <p class="mt-2 text-sm text-theme-muted">{{ loadError() }}</p>
+        <div class="mt-8 flex gap-2">
+          <p-button label="Retry" icon="pi pi-refresh" (onClick)="retry()" />
+          <p-button label="Go Back" [outlined]="true" severity="secondary" (onClick)="goBack()" />
+        </div>
+      </div>
+    } @else {
+      <div class="mt-8 sm:mt-10">
+        <app-complaints-stats />
+      </div>
+
+      <div class="mt-8 sm:mt-10">
+        <app-complaints-table />
+      </div>
+
+      <div class="mt-8 sm:mt-10">
+        <app-complaints-quick-action />
+      </div>
+    }
+  </div>
+</div>

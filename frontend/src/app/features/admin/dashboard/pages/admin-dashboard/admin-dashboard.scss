@@ -1,0 +1,5 @@
+.quick-action-card:hover .pi-arrow-right {
+  color: var(--color-accent);
+  transform: translateX(2px);
+  transition: transform 0.15s ease, color 0.15s ease;
+}

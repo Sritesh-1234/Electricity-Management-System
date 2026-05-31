@@ -1,0 +1,311 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <a routerLink="/admin/customers" class="font-medium transition hover:text-[var(--color-accent)]">Customers</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Add Customer</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Add New Customer</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Create a new customer account and assign login credentials.
+        </p>
+      </div>
+      <p-button
+        label="Back"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/admin/customers"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6" novalidate>
+      <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+            <i class="pi pi-user text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">Customer Information</h2>
+            <p class="text-sm text-theme-muted">Personal and account details for the new customer</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="lg:col-span-2">
+            <label class="admin-label" for="fullName">Full Name <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="fullName"
+              formControlName="fullName"
+              class="w-full"
+              maxlength="50"
+              placeholder="Enter full name"
+              [class.p-invalid]="isInvalid('fullName')"
+            />
+            @if (isInvalid('fullName')) {
+              <p class="admin-error">{{ getErrorMessage('fullName') }}</p>
+            }
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="admin-label" for="address">Address <span class="text-red-500">*</span></label>
+            <textarea
+              pTextarea
+              id="address"
+              formControlName="address"
+              rows="3"
+              class="w-full"
+              placeholder="Enter complete address"
+              [class.p-invalid]="isInvalid('address')"
+            ></textarea>
+            @if (isInvalid('address')) {
+              <p class="admin-error">{{ getErrorMessage('address') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="admin-label" for="phoneNumber">Phone Number <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="phoneNumber"
+              formControlName="phoneNumber"
+              class="w-full data-value"
+              maxlength="10"
+              inputmode="numeric"
+              placeholder="10-digit mobile number"
+              [class.p-invalid]="isInvalid('phoneNumber')"
+            />
+            @if (isInvalid('phoneNumber')) {
+              <p class="admin-error">{{ getErrorMessage('phoneNumber') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="admin-label" for="email">Email <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              formControlName="email"
+              class="w-full"
+              placeholder="customer@example.com"
+              [class.p-invalid]="isInvalid('email')"
+            />
+            @if (isInvalid('email')) {
+              <p class="admin-error">{{ getErrorMessage('email') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="admin-label" for="customerType">Customer Type <span class="text-red-500">*</span></label>
+            <p-select
+              inputId="customerType"
+              formControlName="customerType"
+              [options]="customerTypes"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select type"
+              styleClass="w-full"
+              appendTo="body"
+              [class.p-invalid]="isInvalid('customerType')"
+            />
+            @if (isInvalid('customerType')) {
+              <p class="admin-error">{{ getErrorMessage('customerType') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="admin-label" for="electricalSection">Electrical Section <span class="text-red-500">*</span></label>
+            <p-select
+              inputId="electricalSection"
+              formControlName="electricalSection"
+              [options]="electricalSections"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select section"
+              styleClass="w-full"
+              appendTo="body"
+              [class.p-invalid]="isInvalid('electricalSection')"
+            />
+            @if (isInvalid('electricalSection')) {
+              <p class="admin-error">{{ getErrorMessage('electricalSection') }}</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-emerald">
+            <i class="pi pi-bolt text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">First Consumer</h2>
+            <p class="text-sm text-theme-muted">Each customer is created with one linked consumer number</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div>
+            <label class="admin-label" for="consumerNumber">Consumer Number <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="consumerNumber"
+              formControlName="consumerNumber"
+              class="w-full data-value"
+              maxlength="13"
+              inputmode="numeric"
+              placeholder="13-digit consumer number"
+              [class.p-invalid]="isInvalid('consumerNumber')"
+            />
+            @if (isInvalid('consumerNumber')) {
+              <p class="admin-error">{{ getErrorMessage('consumerNumber') }}</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+            <i class="pi pi-key text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">Login Credentials</h2>
+            <p class="text-sm text-theme-muted">Assign User ID — a temporary password is generated and emailed by the system</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div>
+            <label class="admin-label" for="userId">User ID <span class="text-red-500">*</span></label>
+            <input
+              pInputText
+              id="userId"
+              formControlName="userId"
+              class="w-full data-value"
+              maxlength="20"
+              placeholder="5–20 characters"
+              [class.p-invalid]="isInvalid('userId')"
+            />
+            @if (isInvalid('userId')) {
+              <p class="admin-error">{{ getErrorMessage('userId') }}</p>
+            }
+            <p class="mt-2 text-xs text-theme-muted">Customer must change password on first login.</p>
+          </div>
+        </div>
+      </section>
+      <p-message severity="info" styleClass="w-full admin-info-message">
+        <ng-template #icon>
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+        </ng-template>
+        <span class="text-sm">
+          Customer will be required to change password during first login.
+          <!-- TODO: login → firstLogin=true → /force-change-password -->
+        </span>
+      </p-message>
+
+      <p-message severity="warn" styleClass="w-full admin-info-message">
+        <ng-template #icon>
+          <i class="pi pi-link" aria-hidden="true"></i>
+        </ng-template>
+        <span class="text-sm">
+          The first consumer number is created with this customer. Use Add Consumer later to link additional meters.
+        </span>
+      </p-message>
+
+      <div class="flex flex-col-reverse gap-3 border-t border-theme pt-6 sm:flex-row sm:justify-end">
+        <p-button
+          type="button"
+          label="Cancel"
+          [outlined]="true"
+          routerLink="/admin/customers"
+          [disabled]="isSubmitting"
+        />
+        <p-button
+          type="submit"
+          label="Create Customer"
+          icon="pi pi-user-plus"
+          styleClass="!font-semibold"
+          [loading]="isSubmitting"
+        />
+      </div>
+    </form>
+  </div>
+</div>
+
+<p-dialog
+  header="Customer Added Successfully"
+  [visible]="successVisible()"
+  (visibleChange)="successVisible.set($event)"
+  [modal]="true"
+  [closable]="false"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+  styleClass="rounded-2xl"
+>
+  @if (createResult(); as result) {
+    <div class="space-y-5 px-1">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <i class="pi pi-check text-3xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-heading mt-4 text-xl font-bold text-theme">Customer Added Successfully</h2>
+        <p class="mt-2 text-sm text-theme-muted">
+          Customer account and first consumer number were created. Share the temporary password securely.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+        <p class="data-value mt-1 text-xl font-bold" style="color: var(--color-accent)">{{ result.customerId }}</p>
+        <dl class="mt-4 grid gap-3">
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Name</dt>
+            <dd class="max-w-[60%] text-right font-semibold text-theme break-words">{{ result.customerName }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Email</dt>
+            <dd class="data-value max-w-[60%] text-right text-xs text-theme break-all">{{ result.email }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Consumer Number</dt>
+            <dd class="data-value max-w-[60%] text-right text-xs font-semibold text-theme break-all">{{ result.consumerNumber }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">User ID</dt>
+            <dd class="data-value max-w-[60%] text-right text-xs text-theme break-all">{{ result.userId }}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-theme-muted">Temporary Password</dt>
+            <dd class="admin-password-display data-value mt-2 text-center">{{ result.temporaryPassword }}</dd>
+            <p class="mt-2 text-xs text-theme-muted text-center">Share this password securely with the customer.</p>
+          </div>
+        </dl>
+      </div>
+
+      <p-message severity="info" styleClass="w-full">
+        <span class="text-xs">Password encryption is handled securely in the backend using bcrypt.</span>
+      </p-message>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
+      <p-button label="Go to Customer List" icon="pi pi-list" [outlined]="true" (onClick)="goToCustomerList()" />
+      <p-button
+        label="Add Consumer Number"
+        icon="pi pi-plus"
+        styleClass="!font-semibold"
+        (onClick)="goToAddConsumer()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

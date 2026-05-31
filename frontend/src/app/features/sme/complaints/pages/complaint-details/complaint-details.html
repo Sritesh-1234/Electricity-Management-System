@@ -1,0 +1,196 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <p-confirmDialog styleClass="rounded-2xl" />
+  <app-sme-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/sme/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">SME</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <a routerLink="/sme/complaints" class="font-medium transition hover:text-[var(--color-accent)]">Complaints</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Complaint Details</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Complaint Details</h1>
+        <p class="max-w-2xl text-base text-theme-muted">Review complaint and update progress.</p>
+      </div>
+      <p-button
+        label="Back to Complaints"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/sme/complaints"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    @if (loading()) {
+      <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div class="space-y-6">
+          <p-skeleton height="28rem" styleClass="rounded-3xl" />
+          <p-skeleton height="18rem" styleClass="rounded-3xl" />
+        </div>
+        <div class="space-y-6">
+          <p-skeleton height="16rem" styleClass="rounded-3xl" />
+          <p-skeleton height="20rem" styleClass="rounded-3xl" />
+        </div>
+      </div>
+    } @else if (notFound()) {
+      <section class="flex flex-col items-center justify-center rounded-3xl border border-theme bg-surface px-6 py-24 text-center shadow-theme-card">
+        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+          <i class="pi pi-exclamation-triangle text-3xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-heading text-xl font-bold text-theme">Complaint not found</h2>
+        <p class="mt-2 max-w-sm text-sm text-theme-muted">
+          This complaint may not exist or is not assigned to you.
+        </p>
+        <p-button class="mt-6" label="Back to Complaints" icon="pi pi-arrow-left" routerLink="/sme/complaints" />
+      </section>
+    } @else if (complaint(); as c) {
+      <div class="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div class="space-y-6">
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+                <i class="pi pi-file-edit text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Complaint Information</h2>
+                <p class="text-sm text-theme-muted">Read-only details of the assigned complaint</p>
+              </div>
+            </div>
+
+            <dl class="grid gap-4 p-6 sm:grid-cols-2 sm:p-8">
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint ID</dt>
+                <dd class="data-value detail-field__value" style="color: var(--color-accent)">{{ c.complaintId }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Customer ID</dt>
+                <dd class="data-value detail-field__value">{{ c.customerId }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Consumer Number</dt>
+                <dd class="data-value detail-field__value">{{ c.consumerNumber }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Customer Name</dt>
+                <dd class="detail-field__value">{{ c.customerName }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint Type</dt>
+                <dd class="detail-field__value">{{ c.complaintType }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint Category</dt>
+                <dd class="detail-field__value">{{ c.complaintCategory }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Contact Method</dt>
+                <dd class="detail-field__value">{{ c.contactMethod }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Contact Details</dt>
+                <dd class="data-value detail-field__value">{{ c.contactInfo }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Date Submitted</dt>
+                <dd class="detail-field__value">{{ c.submissionDate }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Estimated Resolution Time</dt>
+                <dd class="detail-field__value">{{ c.estimatedResolutionTime }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="detail-field__label mb-2">Complaint Description</dt>
+                <dd class="description-box">{{ c.description }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+                <i class="pi pi-cog text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Update Complaint Progress</h2>
+                <p class="text-sm text-theme-muted">Update status and document resolution progress</p>
+              </div>
+            </div>
+
+            <form [formGroup]="actionForm" class="p-6 sm:p-8" novalidate>
+              <div class="form-grid">
+                <div class="form-grid__full sm:col-span-1">
+                  <label class="admin-label" for="smeStatus">Status <span class="text-red-500">*</span></label>
+                  <p-select
+                    inputId="smeStatus"
+                    formControlName="status"
+                    [options]="statusOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                  />
+                  @if (isInvalid('status')) {
+                    <p class="admin-error">Status is required</p>
+                  }
+                </div>
+
+                <div class="form-grid__full">
+                  <label class="admin-label" for="resolutionNotes">
+                    Resolution Notes <span class="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    pTextarea
+                    id="resolutionNotes"
+                    formControlName="resolutionNotes"
+                    rows="4"
+                    class="w-full"
+                    placeholder="Enter findings, actions taken, updates or resolution details..."
+                  ></textarea>
+                  <div class="mt-1 flex items-center justify-between">
+                    @if (isInvalid('resolutionNotes')) {
+                      <p class="admin-error">
+                        @if (actionForm.get('resolutionNotes')?.hasError('required')) {
+                          Resolution notes are required
+                        } @else {
+                          Notes cannot exceed {{ notesMaxLength }} characters
+                        }
+                      </p>
+                    } @else {
+                      <span></span>
+                    }
+                    <span class="text-xs text-theme-muted">{{ notesCharCount() }} / {{ notesMaxLength }}</span>
+                  </div>
+                </div>
+
+                <div class="form-grid__full">
+                  <label class="admin-label" for="resolutionSummary">Resolution Summary</label>
+                  <textarea
+                    pTextarea
+                    id="resolutionSummary"
+                    formControlName="resolutionSummary"
+                    rows="3"
+                    class="w-full"
+                    placeholder="Optional summary for closure documentation"
+                  ></textarea>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <div class="flex flex-wrap gap-3 pb-4">
+            <p-button label="Cancel" [outlined]="true" severity="secondary" icon="pi pi-times" (onClick)="cancel()" />
+            <p-button label="Save Changes" icon="pi pi-save" [loading]="saving()" (onClick)="submitSave()" />
+          </div>
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-6">
+          <app-sme-complaint-summary [complaint]="c" />
+          <app-sme-complaint-timeline [status]="c.status" />
+        </aside>
+      </div>
+    }
+  </div>
+</div>

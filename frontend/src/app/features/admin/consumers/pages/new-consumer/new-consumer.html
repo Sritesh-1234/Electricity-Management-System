@@ -1,0 +1,344 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-medium text-theme-muted">Consumers</span>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Add Consumer</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Add New Consumer Number</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Link a new consumer number to an existing customer account.
+        </p>
+      </div>
+      <p-button
+        label="Back"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/admin/customers"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    <div class="space-y-6">
+      <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+            <i class="pi pi-search text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">Search Existing Customer</h2>
+            <p class="text-sm text-theme-muted">Search by Customer ID or Customer Name</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <label class="admin-label" for="customerSearch">Customer <span class="text-red-500">*</span></label>
+          <p-autocomplete
+            inputId="customerSearch"
+            [(ngModel)]="customerSearchModel"
+            [suggestions]="customerSuggestions"
+            (completeMethod)="searchCustomers($event)"
+            (onSelect)="onCustomerSelected($event)"
+            (onClear)="onCustomerCleared()"
+            optionLabel="displayLabel"
+            placeholder="Search by Customer ID or Name — e.g. CUS10234 or John Doe"
+            styleClass="w-full"
+            appendTo="body"
+            [showClear]="true"
+            [minLength]="1"
+          />
+
+          @if (showCustomerNotFound) {
+            <div class="not-found-card mt-4 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-start gap-3">
+                <i class="pi pi-exclamation-triangle mt-0.5 text-xl text-amber-500" aria-hidden="true"></i>
+                <div>
+                  <p class="font-semibold text-theme">Customer not found</p>
+                  <p class="mt-1 text-sm text-theme-muted">
+                    Customer not found. Please add the customer first.
+                  </p>
+                </div>
+              </div>
+              <p-button
+                label="Add Customer"
+                icon="pi pi-user-plus"
+                routerLink="/admin/customers/new"
+                styleClass="shrink-0"
+              />
+            </div>
+          }
+        </div>
+      </section>
+
+      @if (selectedCustomer(); as customer) {
+        <section class="customer-card overflow-hidden rounded-3xl border border-theme shadow-theme-card">
+          <div class="admin-form-card__header">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+              <i class="pi pi-user text-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-lg font-bold text-theme">Selected Customer</h2>
+              <p class="text-sm text-theme-muted">Customer account details</p>
+            </div>
+          </div>
+
+          <div class="grid gap-4 p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-3">
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+              <p class="data-value mt-1 text-lg font-bold" style="color: var(--color-accent)">{{ customer.customerId }}</p>
+            </div>
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Full Name</p>
+              <p class="mt-1 font-semibold text-theme">{{ customer.customerName }}</p>
+            </div>
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Email</p>
+              <p class="data-value mt-1 text-sm text-theme">{{ customer.email }}</p>
+            </div>
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Phone Number</p>
+              <p class="data-value mt-1 text-sm text-theme">{{ customer.phone }}</p>
+            </div>
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Type</p>
+              <p class="mt-1 font-semibold text-theme">{{ customer.customerType }}</p>
+            </div>
+            <div class="customer-card__stat">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Existing Consumer Count</p>
+              <p class="data-value mt-1 text-2xl font-bold text-theme">{{ customer.consumerNumbers.length }}</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+                <i class="pi pi-link text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Add Consumer Number</h2>
+                <p class="text-sm text-theme-muted">Link a new consumer to this customer account</p>
+              </div>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5 p-6 sm:p-8" novalidate>
+              <div>
+                <label class="admin-label" for="consumerNumber">Consumer Number</label>
+                <input
+                  pInputText
+                  id="consumerNumber"
+                  formControlName="consumerNumber"
+                  class="w-full data-value"
+                  readonly
+                  placeholder="Auto-generated when you submit"
+                />
+                <p class="mt-2 text-xs text-theme-muted">
+                  A unique 13-digit consumer number is assigned automatically by the system.
+                </p>
+              </div>
+
+              <div>
+                <label class="admin-label" for="address">Address <span class="text-red-500">*</span></label>
+                <textarea
+                  pTextarea
+                  id="address"
+                  formControlName="address"
+                  rows="3"
+                  class="w-full"
+                  placeholder="Address specific to this consumer number"
+                  [class.p-invalid]="isInvalid('address')"
+                ></textarea>
+                @if (isInvalid('address')) {
+                  <p class="admin-error">{{ getErrorMessage('address') }}</p>
+                }
+              </div>
+
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="admin-label" for="phoneNumber">Phone Number <span class="text-red-500">*</span></label>
+                  <input
+                    pInputText
+                    id="phoneNumber"
+                    formControlName="phoneNumber"
+                    class="w-full data-value"
+                    maxlength="10"
+                    inputmode="numeric"
+                    placeholder="10-digit mobile number"
+                    [class.p-invalid]="isInvalid('phoneNumber')"
+                  />
+                  @if (isInvalid('phoneNumber')) {
+                    <p class="admin-error">{{ getErrorMessage('phoneNumber') }}</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="admin-label" for="email">Email <span class="text-red-500">*</span></label>
+                  <input
+                    pInputText
+                    id="email"
+                    type="email"
+                    formControlName="email"
+                    class="w-full"
+                    placeholder="contact@example.com"
+                    [class.p-invalid]="isInvalid('email')"
+                  />
+                  @if (isInvalid('email')) {
+                    <p class="admin-error">{{ getErrorMessage('email') }}</p>
+                  }
+                </div>
+              </div>
+
+              <div>
+                <label class="admin-label" for="customerType">Customer Type <span class="text-red-500">*</span></label>
+                <p-select
+                  inputId="customerType"
+                  formControlName="customerType"
+                  [options]="customerTypes"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select type"
+                  styleClass="w-full"
+                  appendTo="body"
+                  [class.p-invalid]="isInvalid('customerType')"
+                />
+                @if (isInvalid('customerType')) {
+                  <p class="admin-error">{{ getErrorMessage('customerType') }}</p>
+                }
+              </div>
+
+              <div class="flex flex-col-reverse gap-3 border-t border-theme pt-5 sm:flex-row sm:justify-end">
+                <p-button
+                  type="button"
+                  label="Reset"
+                  [outlined]="true"
+                  (onClick)="resetForm()"
+                  [disabled]="isSubmitting"
+                />
+                <p-button
+                  type="submit"
+                  label="Link Consumer Number"
+                  icon="pi pi-link"
+                  styleClass="!font-semibold"
+                  [loading]="isSubmitting"
+                />
+              </div>
+            </form>
+          </section>
+
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+                <i class="pi pi-list text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Linked Consumer Numbers</h2>
+                <p class="text-sm text-theme-muted">All consumer numbers linked to this customer</p>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-6">
+              @if (loadingLinked()) {
+                <div class="flex items-center justify-center py-16">
+                  <i class="pi pi-spin pi-spinner text-3xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+                </div>
+              } @else if (linkedConsumers().length === 0) {
+                <div class="flex flex-col items-center justify-center py-12 text-center">
+                  <i class="pi pi-inbox text-4xl text-theme-muted" aria-hidden="true"></i>
+                  <p class="mt-3 font-semibold text-theme">No consumer numbers linked yet</p>
+                  <p class="mt-1 text-sm text-theme-muted">Add the first consumer number using the form</p>
+                </div>
+              } @else {
+                <p-table
+                  [value]="linkedConsumers()"
+                  styleClass="consumer-table p-datatable-striped"
+                  [tableStyle]="{ 'min-width': '100%' }"
+                >
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Consumer Number</th>
+                      <th>Address</th>
+                      <th>Type</th>
+                      <th>Added Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </ng-template>
+
+                  <ng-template pTemplate="body" let-row>
+                    <tr>
+                      <td><span class="data-value text-xs font-semibold">{{ row.consumerNumber }}</span></td>
+                      <td class="max-w-[10rem] truncate text-sm text-theme" [title]="row.address">{{ row.address }}</td>
+                      <td class="text-sm text-theme">{{ row.customerType }}</td>
+                      <td><span class="data-value text-xs">{{ row.addedDate }}</span></td>
+                      <td>
+                        <p-tag value="Active" severity="success" [rounded]="true" />
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              }
+            </div>
+          </section>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  header="Consumer Linked Successfully"
+  [visible]="successVisible()"
+  (visibleChange)="successVisible.set($event)"
+  [modal]="true"
+  [closable]="false"
+  [style]="{ width: '32rem' }"
+  styleClass="rounded-2xl"
+>
+  @if (linkResult(); as result) {
+    <div class="space-y-4">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <i class="pi pi-check text-3xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-heading mt-4 text-xl font-bold text-theme">Consumer Number Linked Successfully</h2>
+        <p class="mt-2 text-sm text-theme-muted">
+          Consumer Number is now linked to customer account.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Consumer Number</p>
+        <p class="data-value mt-1 text-xl font-bold" style="color: var(--color-accent)">{{ result.consumerNumber }}</p>
+        <dl class="mt-4 grid gap-3">
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Customer Name</dt>
+            <dd class="font-semibold text-theme">{{ result.customerName }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Customer ID</dt>
+            <dd class="data-value text-sm font-bold text-theme">{{ result.customerId }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+      <p-button label="View Customer" icon="pi pi-user" [outlined]="true" (onClick)="viewCustomer()" />
+      <p-button
+        label="Add Another Consumer"
+        icon="pi pi-plus"
+        styleClass="!font-semibold"
+        (onClick)="addAnotherConsumer()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,36 @@
+.admin-form-card__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+  padding: 1.25rem 1.5rem;
+}
+
+:host {
+  display: block;
+  position: relative;
+  z-index: 30;
+}
+
+.admin-form-card {
+  overflow: visible;
+}
+
+.admin-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+:host ::ng-deep .p-select,
+:host ::ng-deep .p-datepicker {
+  width: 100%;
+}
+
+:host ::ng-deep .p-select-overlay,
+:host ::ng-deep .p-datepicker-panel {
+  z-index: 1200;
+}

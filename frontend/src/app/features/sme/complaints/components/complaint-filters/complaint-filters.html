@@ -1,0 +1,103 @@
+<section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+  <div class="admin-form-card__header">
+    <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+      <i class="pi pi-filter text-lg" aria-hidden="true"></i>
+    </div>
+    <div>
+      <h2 class="font-heading text-lg font-bold text-theme">Search &amp; Filters</h2>
+      <p class="text-sm text-theme-muted">Find assigned complaints by customer, ID, type, or status</p>
+    </div>
+  </div>
+
+  <form [formGroup]="searchForm()" class="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3 sm:p-8" (ngSubmit)="search.emit()">
+    <div>
+      <label class="admin-label" for="smeCustomerQuery">Customer ID / Consumer Number</label>
+      <input
+        pInputText
+        id="smeCustomerQuery"
+        formControlName="customerQuery"
+        class="data-value w-full"
+        placeholder="Search customer or consumer number"
+      />
+    </div>
+
+    <div>
+      <label class="admin-label" for="smeComplaintId">Complaint ID</label>
+      <input
+        pInputText
+        id="smeComplaintId"
+        formControlName="complaintId"
+        class="data-value w-full uppercase"
+        placeholder="Search complaint ID"
+      />
+    </div>
+
+    <div>
+      <label class="admin-label" for="smeComplaintType">Complaint Type</label>
+      <p-select
+        inputId="smeComplaintType"
+        formControlName="complaintType"
+        [options]="typeOptions"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="admin-label" for="smeStatus">Status</label>
+      <p-select
+        inputId="smeStatus"
+        formControlName="status"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="admin-label" for="smePriority">Priority</label>
+      <p-select
+        inputId="smePriority"
+        formControlName="priority"
+        [options]="priorityOptions"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-1">
+      <label class="admin-label" for="smeDateRange">Submission Date Range</label>
+      <p-datepicker
+        inputId="smeDateRange"
+        [ngModel]="dateRange()"
+        (ngModelChange)="onDateRangeChange($event)"
+        [ngModelOptions]="{ standalone: true }"
+        selectionMode="range"
+        dateFormat="dd M yy"
+        [showIcon]="true"
+        appendTo="body"
+        placeholder="Select date range"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-3">
+      <p-button type="submit" label="Search" icon="pi pi-search" styleClass="!font-semibold" />
+      <p-button
+        type="button"
+        label="Reset Filters"
+        icon="pi pi-filter-slash"
+        [outlined]="true"
+        severity="secondary"
+        (onClick)="reset.emit()"
+      />
+    </div>
+  </form>
+</section>

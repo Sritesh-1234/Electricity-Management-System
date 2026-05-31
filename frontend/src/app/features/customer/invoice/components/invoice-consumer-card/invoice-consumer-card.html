@@ -1,0 +1,30 @@
+@if (invoice(); as inv) {
+  <section class="rounded-2xl border border-theme bg-surface-elevated/50 p-5 shadow-theme-soft sm:p-6">
+    <h2 class="font-heading mb-4 flex items-center gap-2 text-lg font-bold text-theme">
+      <i class="pi pi-user" style="color: var(--color-accent)" aria-hidden="true"></i>
+      Consumer Details
+    </h2>
+    <dl class="grid gap-3 text-sm sm:grid-cols-2">
+      <div>
+        <dt class="text-xs font-bold uppercase text-theme-muted">Consumer Name</dt>
+        <dd class="mt-1 font-medium text-theme">{{ inv.consumer.name }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase text-theme-muted">Consumer Number</dt>
+        <dd class="data-value mt-1 font-semibold">{{ inv.consumer.consumerNumber }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase text-theme-muted">Email</dt>
+        <dd class="mt-1 text-theme">{{ inv.consumer.email }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase text-theme-muted">Mobile Number</dt>
+        <dd class="data-value mt-1 font-semibold">{{ inv.consumer.mobileNumber }}</dd>
+      </div>
+      <div class="sm:col-span-2">
+        <dt class="text-xs font-bold uppercase text-theme-muted">Billing Address</dt>
+        <dd class="mt-1 text-theme">{{ inv.consumer.billingAddress }}</dd>
+      </div>
+    </dl>
+  </section>
+}

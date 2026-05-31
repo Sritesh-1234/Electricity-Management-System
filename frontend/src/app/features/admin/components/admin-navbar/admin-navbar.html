@@ -1,0 +1,84 @@
+<aside class="voltix-sidebar hidden lg:flex" aria-label="Admin navigation">
+  <div class="flex min-h-0 flex-1 flex-col">
+    <a routerLink="/admin/dashboard" class="group flex shrink-0 items-center gap-2.5 no-underline">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-gradient text-[var(--color-on-accent)] shadow-md transition group-hover:scale-105">
+        <i class="pi pi-shield text-lg" aria-hidden="true"></i>
+      </div>
+      <div>
+        <span class="font-heading block text-base font-bold tracking-tight text-theme">{{ projectName }}</span>
+        <span class="text-xs font-semibold uppercase tracking-wide text-theme-muted">Admin Console</span>
+      </div>
+    </a>
+
+    <nav class="mt-8 flex flex-1 flex-col gap-1.5" aria-label="Admin">
+      @for (link of navLinks; track link.route) {
+        <a
+          [routerLink]="link.route"
+          routerLinkActive="voltix-sidebar-link--active"
+          [routerLinkActiveOptions]="{ exact: link.route === '/admin/dashboard' }"
+          class="voltix-sidebar-link"
+        >
+          <i [class]="link.icon + ' text-sm'" aria-hidden="true"></i>
+          <span>{{ link.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="mt-6 border-t border-theme pt-5">
+      <div class="mb-4 flex items-center gap-3 rounded-2xl border border-theme bg-surface-elevated p-3">
+        <p-avatar label="AD" shape="circle" styleClass="!bg-[var(--color-accent)] !text-[var(--color-on-accent)] !text-xs !font-bold" />
+        <div class="min-w-0">
+          <p class="truncate text-sm font-bold text-theme">Admin User</p>
+          <p class="truncate text-xs text-theme-muted">Voltix Operations</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <app-theme-toggle />
+        <p-button
+          label="Logout"
+          icon="pi pi-sign-out"
+          [outlined]="true"
+          severity="secondary"
+          size="small"
+          (onClick)="logout()"
+          styleClass="flex-1 justify-center"
+        />
+      </div>
+    </div>
+  </div>
+</aside>
+
+<header class="glass-nav sticky top-0 z-50 lg:hidden">
+  <div class="mx-auto flex h-14 items-center justify-between gap-3 px-4">
+    <a routerLink="/admin/dashboard" class="group flex shrink-0 items-center gap-2.5 no-underline">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-gradient text-[var(--color-on-accent)] shadow-md transition group-hover:scale-105">
+        <i class="pi pi-shield text-base" aria-hidden="true"></i>
+      </div>
+      <span class="font-heading text-sm font-bold tracking-tight text-theme">{{ projectName }} Admin</span>
+    </a>
+
+    <div class="flex items-center gap-1.5">
+      <app-theme-toggle />
+      <p-avatar label="AD" shape="circle" styleClass="!bg-[var(--color-accent)] !text-[var(--color-on-accent)] !text-xs !font-bold" />
+    </div>
+  </div>
+
+  <nav class="flex gap-1 overflow-x-auto border-t border-theme bg-surface/80 px-3 py-2" aria-label="Admin mobile">
+    @for (link of navLinks; track link.route) {
+      <a
+        [routerLink]="link.route"
+        routerLinkActive="voltix-sidebar-link--active"
+        [routerLinkActiveOptions]="{ exact: link.route === '/admin/dashboard' }"
+        class="voltix-mobile-nav-link"
+      >
+        <i [class]="link.icon + ' text-xs'" aria-hidden="true"></i>
+        <span>{{ link.label }}</span>
+      </a>
+    }
+    <button type="button" class="voltix-mobile-nav-link" (click)="logout()">
+      <i class="pi pi-sign-out text-xs" aria-hidden="true"></i>
+      <span>Logout</span>
+    </button>
+  </nav>
+</header>

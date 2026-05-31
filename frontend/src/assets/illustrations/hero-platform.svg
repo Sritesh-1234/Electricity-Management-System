@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" fill="none" role="img" aria-label="Smart electricity management platform illustration">
+  <defs>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="560" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDE9FE"/>
+      <stop offset="0.5" stop-color="#F5F3FF"/>
+      <stop offset="1" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="hero-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="hero-meter" x1="180" y1="120" x2="380" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="hero-glow" x1="280" y1="80" x2="280" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A78BFA" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hero-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#6D28D9" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="560" height="420" rx="24" fill="url(#hero-bg)"/>
+
+  <g opacity="0.35" stroke="#C4B5FD" stroke-width="0.75">
+    <path d="M40 60h480M40 120h480M40 180h480M40 240h480M40 300h480M40 360h480"/>
+    <path d="M80 40v340M140 40v340M200 40v340M260 40v340M320 40v340M380 40v340M440 40v340M500 40v340"/>
+  </g>
+
+  <g stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" opacity="0.45">
+    <path d="M60 72 L140 72 L180 108"/>
+    <path d="M500 72 L420 72 L380 108"/>
+    <path d="M180 108 L380 108"/>
+  </g>
+  <g fill="#7C3AED" opacity="0.7">
+    <circle cx="180" cy="108" r="5"/>
+    <circle cx="280" cy="108" r="5"/>
+    <circle cx="380" cy="108" r="5"/>
+  </g>
+
+  <ellipse cx="280" cy="220" rx="150" ry="120" fill="url(#hero-glow)"/>
+
+  <g filter="url(#hero-shadow)">
+    <rect x="72" y="188" width="88" height="132" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <rect x="86" y="206" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="112" y="206" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="138" y="206" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="86" y="230" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="112" y="230" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="138" y="230" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="86" y="254" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="112" y="254" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="138" y="254" width="18" height="14" rx="3" fill="#EDE9FE"/>
+    <rect x="98" y="284" width="36" height="36" rx="4" fill="#F5F3FF"/>
+    <path d="M116 296v12M110 302h12" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <path d="M408 188 L468 228 L468 320 L408 320 Z" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M396 228 L438 198 L480 228" fill="none" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="428" y="252" width="24" height="20" rx="4" fill="#EDE9FE"/>
+    <circle cx="440" cy="290" r="10" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <path d="M440 284v6M437 287h6" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <rect x="188" y="148" width="184" height="172" rx="20" fill="url(#hero-meter)"/>
+    <rect x="204" y="164" width="152" height="96" rx="12" fill="#1E1B4B" fill-opacity="0.35"/>
+    <rect x="216" y="178" width="128" height="68" rx="8" fill="#0F172A" fill-opacity="0.55"/>
+    <text x="280" y="218" text-anchor="middle" fill="#E9D5FF" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700">kWh</text>
+    <text x="280" y="238" text-anchor="middle" fill="#C4B5FD" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.08em">SMART METER</text>
+    <rect x="216" y="276" width="56" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.18"/>
+    <rect x="284" y="276" width="60" height="28" rx="8" fill="#34D399" fill-opacity="0.85"/>
+    <circle cx="232" cy="290" r="5" fill="#FDE68A"/>
+    <circle cx="248" cy="290" r="5" fill="#A78BFA"/>
+    <path d="M300 290h28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M314 282v16" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <path
+    d="M120 340 C170 300, 220 360, 280 330 C340 300, 390 350, 440 320"
+    stroke="url(#hero-accent)"
+    stroke-width="3"
+    stroke-linecap="round"
+    fill="none"
+    opacity="0.55"
+  />
+
+  <g filter="url(#hero-shadow)">
+    <circle cx="108" cy="148" r="28" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <path d="M108 136c4.5 0 8 3.5 8 8v4h-16v-4c0-4.5 3.5-8 8-8z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+    <rect x="100" y="148" width="16" height="12" rx="3" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <circle cx="452" cy="156" r="28" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <rect x="438" y="146" width="28" height="20" rx="4" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+    <path d="M444  166h20M444 172h14" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <circle cx="468" cy="248" r="26" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <rect x="456" y="238" width="24" height="16" rx="3" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+    <path d="M462 254h12" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <circle cx="92" cy="268" r="26" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <path d="M92 258c-3 0-5 2-5 4.5v2.5c0 2.5 2 4.5 5 4.5s5-2 5-4.5v-2.5c0-2.5-2-4.5-5-4.5z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5"/>
+    <path d="M88 262h8" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#hero-shadow)">
+    <circle cx="280" cy="88" r="24" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2"/>
+    <path d="M280 78l8 14h-16l8-14z" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M274 92h12" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

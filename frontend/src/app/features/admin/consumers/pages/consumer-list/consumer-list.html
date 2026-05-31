@@ -1,0 +1,372 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <p-confirmdialog styleClass="connection-confirm-dialog" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Consumers</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Consumer Management</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          View and manage all linked consumer accounts.
+        </p>
+      </div>
+      <p-button
+        label="Add Consumer"
+        icon="pi pi-plus"
+        styleClass="shrink-0 self-start !font-semibold"
+        (onClick)="openAddConsumerDialog()"
+      />
+    </header>
+
+    <!-- Stats -->
+    <section class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Consumer statistics">
+      @for (card of statCards; track card.key) {
+        <p-card styleClass="admin-stat-card border border-theme bg-surface shadow-theme-soft rounded-2xl overflow-hidden">
+          <div class="flex items-start gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="card.theme">
+              <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+              @if (loading()) {
+                <p-skeleton width="4rem" height="2rem" styleClass="mt-2" />
+              } @else {
+                <p class="font-heading mt-1 text-2xl font-bold text-theme sm:text-3xl">{{ getStatValue(card.key) }}</p>
+              }
+            </div>
+          </div>
+        </p-card>
+      }
+    </section>
+
+    <!-- Filters -->
+    <section class="filter-toolbar relative z-20 mb-6 overflow-visible rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5" aria-label="Filters">
+      <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Filter Consumers</p>
+        <p-button
+          label="Reset Filters"
+          icon="pi pi-filter-slash"
+          [outlined]="true"
+          size="small"
+          (onClick)="resetFilters()"
+        />
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-theme" for="consumerSearch">Search</label>
+          <p-iconfield iconPosition="left" class="w-full">
+            <p-inputicon class="pi pi-search" />
+            <input
+              pInputText
+              id="consumerSearch"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+              placeholder="Consumer number, customer name or ID"
+              class="w-full"
+            />
+          </p-iconfield>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-theme" for="sectionFilter">Electrical Section</label>
+          <p-select
+            inputId="sectionFilter"
+            [ngModel]="sectionFilter()"
+            (ngModelChange)="sectionFilter.set($event)"
+            [options]="sectionOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold text-theme" for="typeFilter">Customer Type</label>
+          <p-select
+            inputId="typeFilter"
+            [ngModel]="typeFilter()"
+            (ngModelChange)="typeFilter.set($event)"
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Consumer list">
+      @if (loading()) {
+        <div class="p-6">
+          @for (row of [1, 2, 3, 4, 5, 6, 7, 8]; track row) {
+            <div class="skeleton-row">
+              <p-skeleton height="1.25rem" />
+              <p-skeleton height="1.25rem" />
+              <p-skeleton height="1.25rem" />
+              <p-skeleton height="1.25rem" />
+              <p-skeleton height="1.25rem" />
+              <p-skeleton height="1.25rem" width="5rem" />
+            </div>
+          }
+        </div>
+      } @else if (loadError()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+            <i class="pi pi-exclamation-triangle text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">Unable to load consumers</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">{{ loadError() }}</p>
+        </div>
+      } @else if (isEmpty()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+            <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">No consumers found</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">
+            Try adjusting your search or filters, or add a new consumer account.
+          </p>
+          <p-button
+            label="Add Consumer"
+            icon="pi pi-plus"
+            routerLink="/admin/consumers/new"
+            styleClass="mt-6 !font-semibold"
+          />
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+        <p-table
+          [value]="filteredConsumers()"
+          [rows]="10"
+          [paginator]="true"
+          [rowsPerPageOptions]="[10, 20, 50]"
+          styleClass="consumer-list-table p-datatable-striped"
+          [tableStyle]="{ 'min-width': '92rem' }"
+          [sortMode]="'single'"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="consumerNumber">
+                Consumer Number
+                <p-sortIcon field="consumerNumber" />
+              </th>
+              <th pSortableColumn="customerName">
+                Customer Name
+                <p-sortIcon field="customerName" />
+              </th>
+              <th>Customer ID</th>
+              <th pSortableColumn="section">
+                Electrical Section
+                <p-sortIcon field="section" />
+              </th>
+              <th pSortableColumn="customerType">
+                Customer Type
+                <p-sortIcon field="customerType" />
+              </th>
+              <th>Connection Type</th>
+              <th>Mobile Number</th>
+              <th>Email</th>
+              <th>Address</th>
+              <th pSortableColumn="connectionStatus">
+                Status
+                <p-sortIcon field="connectionStatus" />
+              </th>
+              <th style="width: 11rem">Connection Control</th>
+              <th style="width: 9rem">Actions</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td><span class="data-value text-xs font-semibold">{{ row.consumerNumber }}</span></td>
+              <td class="font-medium text-theme">{{ row.customerName }}</td>
+              <td><span class="data-value text-xs">{{ row.customerId }}</span></td>
+              <td class="text-sm text-theme">{{ row.section }}</td>
+              <td class="text-sm text-theme">{{ row.customerType }}</td>
+              <td class="text-sm text-theme">{{ row.connectionType || 'N/A' }}</td>
+              <td><span class="data-value text-xs">{{ row.phone }}</span></td>
+              <td><span class="data-value text-xs">{{ row.email }}</span></td>
+              <td class="max-w-[12rem] truncate text-sm text-theme" [title]="row.address">{{ row.address }}</td>
+              <td>
+                <p-tag
+                  [value]="connectionLabel(row.connectionStatus)"
+                  [severity]="statusSeverity(row.connectionStatus)"
+                  [rounded]="true"
+                  styleClass="!text-xs status-badge"
+                />
+              </td>
+              <td>
+                <p-selectbutton
+                  [ngModel]="row.connectionStatus"
+                  (ngModelChange)="onConnectionControlChange(row, $event)"
+                  [options]="connectionOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [allowEmpty]="false"
+                  [disabled]="isUpdating(row.consumerNumber)"
+                  styleClass="connection-select-btn"
+                  ariaLabel="Connection control"
+                />
+              </td>
+              <td>
+                <div class="table-actions-col flex items-center gap-1">
+                  <p-button
+                    icon="pi pi-eye"
+                    [rounded]="true"
+                    [text]="true"
+                    severity="secondary"
+                    size="small"
+                    ariaLabel="View"
+                    title="View consumer"
+                    (onClick)="viewConsumer(row)"
+                  />
+                  <p-button
+                    icon="pi pi-pencil"
+                    [rounded]="true"
+                    [text]="true"
+                    severity="secondary"
+                    size="small"
+                    ariaLabel="Edit"
+                    title="Edit consumer"
+                    (onClick)="editConsumer(row)"
+                  />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<p-dialog
+  header="Consumer Details"
+  [visible]="detailVisible()"
+  (visibleChange)="detailVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '36rem' }"
+  styleClass="rounded-2xl"
+>
+  @if (selectedConsumer(); as consumer) {
+    <div class="space-y-4">
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Consumer Number</p>
+        <p class="data-value mt-1 text-xl font-bold" style="color: var(--color-accent)">{{ consumer.consumerNumber }}</p>
+      </div>
+
+      <dl class="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-theme-muted">Customer Name</dt>
+          <dd class="mt-0.5 font-semibold text-theme">{{ consumer.customerName }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Customer ID</dt>
+          <dd class="data-value mt-0.5 font-semibold text-theme">{{ consumer.customerId }}</dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-theme-muted">Address</dt>
+          <dd class="mt-0.5 text-theme">{{ consumer.address }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Phone</dt>
+          <dd class="data-value mt-0.5 text-theme">{{ consumer.phone }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Email</dt>
+          <dd class="data-value mt-0.5 text-xs text-theme">{{ consumer.email }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Electrical Section</dt>
+          <dd class="mt-0.5 text-theme">{{ consumer.section }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Customer Type</dt>
+          <dd class="mt-0.5 text-theme">{{ consumer.customerType }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Linked Date</dt>
+          <dd class="data-value mt-0.5 text-theme">{{ consumer.linkedDate }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Connection Status</dt>
+          <dd class="mt-1">
+            <p-tag
+              [value]="connectionLabel(consumer.connectionStatus)"
+              [severity]="statusSeverity(consumer.connectionStatus)"
+              [rounded]="true"
+            />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Close" [outlined]="true" (onClick)="detailVisible.set(false)" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Add Consumer"
+  [visible]="addConsumerVisible()"
+  (visibleChange)="addConsumerVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '28rem' }"
+  styleClass="rounded-2xl"
+>
+  <p class="mb-4 text-sm text-theme-muted">
+    Search for a customer, then continue to link a new consumer number.
+  </p>
+
+  <label class="mb-1.5 block text-sm font-semibold text-theme" for="addConsumerCustomerSearch">Customer</label>
+  <p-autocomplete
+    inputId="addConsumerCustomerSearch"
+    [(ngModel)]="addConsumerCustomerModel"
+    [suggestions]="addConsumerSuggestions()"
+    (completeMethod)="searchCustomersForAdd($event)"
+    (onSelect)="onAddConsumerCustomerSelect($event)"
+    (onClear)="onAddConsumerCustomerClear()"
+    optionLabel="displayLabel"
+    placeholder="Search by Customer ID or Name"
+    styleClass="w-full"
+    appendTo="body"
+    [showClear]="true"
+    [minLength]="1"
+  >
+    <ng-template let-customer pTemplate="item">
+      <div class="flex flex-col py-0.5">
+        <span class="text-sm font-semibold text-theme">{{ customer.customerName }}</span>
+        <span class="text-xs text-theme-muted">{{ customer.customerId }} · {{ customer.email }}</span>
+      </div>
+    </ng-template>
+  </p-autocomplete>
+
+  @if (addConsumerSelectedCustomer(); as customer) {
+    <div class="mt-4 rounded-xl border border-theme bg-surface-elevated p-3 text-sm">
+      <p class="font-semibold text-theme">{{ customer.customerName }}</p>
+      <p class="mt-1 text-theme-muted">{{ customer.customerId }} · {{ customer.email }}</p>
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button label="Cancel" [outlined]="true" (onClick)="closeAddConsumerDialog()" />
+    <p-button
+      label="Continue"
+      icon="pi pi-arrow-right"
+      [disabled]="!addConsumerSelectedCustomer()"
+      (onClick)="continueToNewConsumer()"
+    />
+  </ng-template>
+</p-dialog>

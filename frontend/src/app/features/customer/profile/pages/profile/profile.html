@@ -1,0 +1,168 @@
+<p-toast position="top-right" />
+
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8">
+      <nav class="mb-3 flex items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+        <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <span class="font-semibold text-theme">Profile</span>
+      </nav>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme">My Profile</h1>
+      <p class="mt-1 text-theme-muted">View and update your {{ projectName }} account details</p>
+    </header>
+
+    @if (loading()) {
+      <div class="flex min-h-[20rem] items-center justify-center rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <i class="pi pi-spin pi-spinner text-3xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+      </div>
+    } @else if (loadError(); as errorMessage) {
+      <div class="flex min-h-[20rem] flex-col items-center justify-center rounded-3xl border border-theme bg-surface p-8 text-center shadow-theme-card">
+        <i class="pi pi-exclamation-triangle mb-3 text-3xl text-amber-500" aria-hidden="true"></i>
+        <p class="text-sm text-theme-muted">{{ errorMessage }}</p>
+        <p-button label="Retry" icon="pi pi-refresh" styleClass="mt-4" (onClick)="retryLoad()" />
+      </div>
+    } @else {
+      @if (profileData(); as profile) {
+        <article class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+          <div class="bg-hero-gradient px-6 py-8 sm:px-8">
+            <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+              <p-avatar
+                [label]="profile.fullName.charAt(0)"
+                size="xlarge"
+                shape="circle"
+                styleClass="!bg-accent-gradient !text-[var(--color-on-accent)] !text-2xl font-heading shadow-theme-glow"
+              />
+              <div class="text-center sm:text-left">
+                <h2 class="font-heading text-2xl font-bold text-theme">{{ profile.fullName }}</h2>
+                <p class="mt-1 text-sm text-theme-muted">{{ profile.email }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-4 p-6 sm:grid-cols-2 sm:p-8">
+            <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+              <p class="data-value mt-1 text-lg font-semibold text-theme">{{ profile.customerId }}</p>
+            </div>
+            <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Email</p>
+              <p class="data-value mt-1 text-sm font-semibold text-theme">{{ profile.email }}</p>
+              <p class="mt-1 text-xs text-theme-muted">Email cannot be changed from this page.</p>
+            </div>
+            @if (profile.consumerNo) {
+              <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+                <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Consumer No</p>
+                <p class="data-value mt-1 text-lg font-semibold text-theme">{{ profile.consumerNo }}</p>
+              </div>
+            }
+            @if (profile.consumerNumbers.length > 1) {
+              <div class="rounded-2xl border border-theme bg-surface-elevated p-4 sm:col-span-2">
+                <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">All Consumer Numbers</p>
+                <p class="data-value mt-1 text-sm font-semibold text-theme">
+                  {{ profile.consumerNumbers.join(', ') }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="border-t border-theme p-6 sm:p-8" novalidate>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-sm font-semibold text-theme" for="fullName">Full Name</label>
+                <input
+                  pInputText
+                  id="fullName"
+                  formControlName="fullName"
+                  class="w-full data-value"
+                  [class.p-invalid]="isInvalid('fullName')"
+                />
+                @if (isInvalid('fullName')) {
+                  <small class="mt-1 block text-red-600">{{ getErrorMessage('fullName') }}</small>
+                }
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-sm font-semibold text-theme" for="phoneNumber">Phone Number</label>
+                <input
+                  pInputText
+                  id="phoneNumber"
+                  formControlName="phoneNumber"
+                  class="w-full data-value"
+                  maxlength="10"
+                  inputmode="numeric"
+                  [class.p-invalid]="isInvalid('phoneNumber')"
+                />
+                @if (isInvalid('phoneNumber')) {
+                  <small class="mt-1 block text-red-600">{{ getErrorMessage('phoneNumber') }}</small>
+                }
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="mb-1.5 block text-sm font-semibold text-theme" for="address">Address</label>
+                <textarea
+                  pTextarea
+                  id="address"
+                  formControlName="address"
+                  rows="3"
+                  class="w-full"
+                  [class.p-invalid]="isInvalid('address')"
+                ></textarea>
+                @if (isInvalid('address')) {
+                  <small class="mt-1 block text-red-600">{{ getErrorMessage('address') }}</small>
+                }
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+              @if (!isEditing) {
+                <p-button
+                  type="button"
+                  label="Edit"
+                  icon="pi pi-pencil"
+                  styleClass="!font-semibold w-full sm:w-auto"
+                  (onClick)="startEdit()"
+                />
+              } @else {
+                <p-button
+                  type="submit"
+                  label="Save"
+                  icon="pi pi-save"
+                  styleClass="!font-semibold w-full sm:w-auto"
+                  [loading]="isSubmitting"
+                />
+                <p-button
+                  type="button"
+                  label="Cancel"
+                  icon="pi pi-times"
+                  [outlined]="true"
+                  severity="secondary"
+                  styleClass="w-full sm:w-auto"
+                  [disabled]="isSubmitting"
+                  (onClick)="cancelEdit()"
+                />
+              }
+              <p-button
+                label="Change Password"
+                icon="pi pi-lock"
+                [outlined]="true"
+                styleClass="w-full sm:w-auto"
+                routerLink="/change-password"
+              />
+              <p-button
+                label="Back to Dashboard"
+                icon="pi pi-home"
+                [outlined]="true"
+                severity="secondary"
+                styleClass="w-full sm:w-auto"
+                routerLink="/customer/dashboard"
+              />
+            </div>
+          </form>
+        </article>
+      }
+    }
+  </div>
+</div>

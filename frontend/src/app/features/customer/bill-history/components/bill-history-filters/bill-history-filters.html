@@ -1,0 +1,86 @@
+<section
+  class="rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5"
+  aria-label="Bill history filters"
+>
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Filters &amp; Date Range</p>
+    <p class="text-xs text-theme-muted">Showing available bills by default</p>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="historyPayment">Payment Status</label>
+      <p-select
+        inputId="historyPayment"
+        [(ngModel)]="paymentFilter"
+        (ngModelChange)="onPaymentChange()"
+        [options]="paymentOptions"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="historySortBy">Sort By</label>
+      <p-select
+        inputId="historySortBy"
+        [(ngModel)]="sortBy"
+        (ngModelChange)="onSortByChange()"
+        [options]="sortByOptions"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="historySortOrder">Sort Order</label>
+      <p-select
+        inputId="historySortOrder"
+        [(ngModel)]="sortOrder"
+        (ngModelChange)="onSortOrderChange()"
+        [options]="sortOrderOptions"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="historyFrom">From Date</label>
+      <p-datepicker
+        inputId="historyFrom"
+        [(ngModel)]="fromDate"
+        (ngModelChange)="onFromDateChange()"
+        dateFormat="dd M yy"
+        [showIcon]="true"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="historyTo">To Date</label>
+      <p-datepicker
+        inputId="historyTo"
+        [(ngModel)]="toDate"
+        (ngModelChange)="onToDateChange()"
+        dateFormat="dd M yy"
+        [showIcon]="true"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+  </div>
+
+  <div class="mt-4 flex justify-end">
+    <p-button
+      label="Reset Filters"
+      icon="pi pi-filter-slash"
+      [text]="true"
+      severity="secondary"
+      (onClick)="resetFilters()"
+    />
+  </div>
+</section>

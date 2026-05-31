@@ -1,0 +1,76 @@
+@if (bill(); as current) {
+<article
+  class="relative h-full overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card"
+  aria-label="Current bill"
+>
+  <!-- Accent strip -->
+  <div class="h-1.5 w-full bg-accent-gradient"></div>
+
+  <div class="p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-theme-muted">Billing</p>
+        <h2 class="font-heading mt-1 text-xl font-bold text-theme sm:text-2xl">Current Bill Summary</h2>
+      </div>
+      <p-tag [value]="statusLabel()" [severity]="statusSeverity()" styleClass="!text-xs !font-bold" />
+    </div>
+
+    <!-- Hero amount -->
+    <div
+      class="mt-6 rounded-2xl border border-theme bg-hero-gradient p-5 sm:mt-8 sm:p-6"
+    >
+      <p class="text-sm font-medium text-theme-muted">Total Amount Due</p>
+      <p
+        class="data-value mt-2 text-4xl font-bold tracking-tight sm:text-5xl"
+        style="color: var(--color-accent)"
+      >
+        ₹{{ current.amountDue | number: '1.2-2' }}
+      </p>
+      <p class="mt-2 text-xs text-theme-muted">Inclusive of applicable charges</p>
+    </div>
+
+    <!-- Details grid -->
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-theme bg-surface-elevated/50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-theme-muted">Billing Period</p>
+        <p class="mt-1.5 text-sm font-semibold text-theme">{{ current.billingPeriod }}</p>
+      </div>
+      <div class="rounded-xl border border-theme bg-surface-elevated/50 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-theme-muted">Due Date</p>
+        <p class="data-value mt-1.5 text-sm font-semibold text-theme">{{ current.dueDate }}</p>
+      </div>
+    </div>
+
+    <!-- Due progress indicator (visual only) -->
+    @if (current.paymentStatus === 'unpaid' && current.payNowVisible) {
+      <div class="mt-6">
+        <div class="mb-2 flex justify-between text-xs font-medium text-theme-muted">
+          <span>Payment pending</span>
+          <span>Due soon</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-full bg-surface-elevated">
+          <div class="h-full w-3/4 rounded-full bg-accent-gradient transition-all"></div>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        <p-button
+          label="Pay Now"
+          icon="pi pi-wallet"
+          styleClass="w-full !py-3 !text-base !font-semibold sm:w-auto !shadow-lg"
+          (onClick)="payNow()"
+        />
+      </div>
+    } @else {
+      <p class="mt-6 text-sm font-medium text-emerald-600">
+        <i class="pi pi-check-circle mr-1" aria-hidden="true"></i>
+        Your bill is fully paid. Thank you!
+      </p>
+    }
+  </div>
+</article>
+} @else {
+  <article class="relative h-full overflow-hidden rounded-3xl border border-theme bg-surface p-8 shadow-theme-card">
+    <p class="text-sm text-theme-muted">No billing data available yet.</p>
+  </article>
+}

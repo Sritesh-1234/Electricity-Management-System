@@ -1,0 +1,51 @@
+<section
+  class="rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5"
+  aria-label="Filters"
+>
+  <p class="mb-4 text-xs font-bold uppercase tracking-wider text-theme-muted">Filter Bills</p>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="md:col-span-1">
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="billSearch">Bill Number</label>
+      <p-iconfield iconPosition="left" class="w-full">
+        <p-inputicon class="pi pi-search" />
+        <input
+          pInputText
+          id="billSearch"
+          [(ngModel)]="search"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search by bill number"
+          class="w-full"
+        />
+      </p-iconfield>
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="paymentFilter">Payment Status</label>
+      <p-select
+        inputId="paymentFilter"
+        [(ngModel)]="paymentFilter"
+        (ngModelChange)="onPaymentChange()"
+        [options]="paymentOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="All"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium text-theme" for="connectionFilter">Connection Type</label>
+      <p-select
+        inputId="connectionFilter"
+        [(ngModel)]="connectionFilter"
+        (ngModelChange)="onConnectionChange()"
+        [options]="connectionOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="All"
+        styleClass="w-full"
+      />
+    </div>
+  </div>
+</section>

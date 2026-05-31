@@ -1,0 +1,60 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-[90rem] px-4 py-6 sm:py-8 lg:px-8">
+  @if (loadError()) {
+    <!-- Error state -->
+    <div class="flex flex-col items-center justify-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card">
+      <i class="pi pi-exclamation-triangle mb-4 text-5xl text-amber-500" aria-hidden="true"></i>
+      <h2 class="font-heading text-2xl font-bold text-theme">Unable to load bill summary</h2>
+      <p class="mt-2 max-w-md text-sm text-theme-muted">
+        Something went wrong while loading your selected bills. Please try again.
+      </p>
+      <div class="mt-8 flex flex-col gap-2 sm:flex-row">
+        <p-button label="Retry" icon="pi pi-refresh" (onClick)="retryLoad()" />
+        <p-button label="Back to Bills" icon="pi pi-arrow-left" [outlined]="true" (onClick)="goToBills()" />
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="flex items-center justify-center py-32">
+      <i class="pi pi-spin pi-spinner text-4xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+    </div>
+  } @else if (isEmpty()) {
+    <!-- Empty state -->
+    <div class="flex flex-col items-center justify-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card">
+      <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+        <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+      </div>
+      <h2 class="font-heading text-2xl font-bold text-theme">No bills selected</h2>
+      <p class="mt-2 max-w-sm text-sm text-theme-muted">
+        Select one or more bills on the bills page to review and pay them here.
+      </p>
+      <p-button
+        label="Go Back to Bills"
+        icon="pi pi-file"
+        styleClass="mt-8"
+        (onClick)="goToBills()"
+      />
+    </div>
+  } @else {
+    <app-summary-header />
+
+    <div class="mt-8 sm:mt-10">
+      <app-summary-stats />
+    </div>
+
+    <div class="mt-10 grid gap-8 sm:mt-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+      <div class="flex flex-col gap-10 sm:gap-12 lg:col-span-8">
+        <app-selected-bills-table />
+        <app-payment-method-section />
+      </div>
+      <div class="lg:col-span-4">
+        <app-summary-sidebar
+          (proceedPayment)="proceedToPayment()"
+          (backToBills)="goToBills()"
+        />
+      </div>
+    </div>
+  }
+  </div>
+</div>

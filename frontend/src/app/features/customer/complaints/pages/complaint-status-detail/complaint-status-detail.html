@@ -1,0 +1,161 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 space-y-3">
+      <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+        <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <a routerLink="/customer/complaints" class="font-medium transition hover:text-[var(--color-accent)]"
+          >Complaints</a
+        >
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <a routerLink="/customer/complaints/status" class="font-medium transition hover:text-[var(--color-accent)]"
+          >Status</a
+        >
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <span class="data-value font-semibold text-theme">{{ complaintId }}</span>
+      </nav>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme">Complaint Tracking</h1>
+    </header>
+
+    @if (loadError()) {
+      <div
+        class="flex flex-col items-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card"
+      >
+        <i class="pi pi-search mb-4 text-5xl text-amber-500" aria-hidden="true"></i>
+        <h2 class="font-heading text-xl font-bold text-theme">Complaint not found</h2>
+        <p class="mt-2 text-sm text-theme-muted">{{ loadError() }}</p>
+        <div class="mt-8 flex gap-2">
+          <p-button label="Retry" icon="pi pi-refresh" (onClick)="retry()" />
+          <p-button
+            label="Back to Search"
+            [outlined]="true"
+            severity="secondary"
+            routerLink="/customer/complaints/status"
+          />
+        </div>
+      </div>
+    } @else if (loading()) {
+      <div class="flex justify-center py-32">
+        <i class="pi pi-spin pi-spinner text-4xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+      </div>
+    } @else if (detail(); as d) {
+      <!-- Overview -->
+      <section class="rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Complaint ID</p>
+            <p class="data-value mt-1 text-2xl font-bold" style="color: var(--color-accent)">{{ d.complaintId }}</p>
+          </div>
+          <p-tag [value]="d.status" [severity]="statusSeverity(d.status)" [rounded]="true" styleClass="text-sm" />
+        </div>
+
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl bg-surface-elevated p-4">
+            <dt class="text-xs font-bold uppercase text-theme-muted">Submission Date</dt>
+            <dd class="data-value mt-1 font-semibold text-theme">{{ d.submissionDate }}</dd>
+          </div>
+          <div class="rounded-xl bg-surface-elevated p-4">
+            <dt class="text-xs font-bold uppercase text-theme-muted">Complaint Type</dt>
+            <dd class="mt-1 font-semibold text-theme">{{ d.complaintType }}</dd>
+          </div>
+          <div class="rounded-xl bg-surface-elevated p-4 sm:col-span-2">
+            <dt class="text-xs font-bold uppercase text-theme-muted">Category</dt>
+            <dd class="mt-1 font-medium text-theme">{{ d.category }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Timeline -->
+      <section class="mt-8 rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8">
+        <h2 class="font-heading text-lg font-bold text-theme">Progress Timeline</h2>
+        <p class="mt-1 text-sm text-theme-muted">Track how your complaint is being handled</p>
+
+        <div class="complaint-timeline mt-8">
+          <p-timeline [value]="d.timeline" align="left">
+            <ng-template #marker let-step>
+              <span
+                class="flex h-10 w-10 items-center justify-center rounded-full shadow-md"
+                [class]="timelineMarkerClass(step)"
+              >
+                <i [class]="timelineIcon(step)" aria-hidden="true"></i>
+              </span>
+            </ng-template>
+            <ng-template #content let-step>
+              <div class="pb-6">
+                <p
+                  class="font-heading font-semibold"
+                  [class.text-theme]="step.state !== 'pending'"
+                  [class.text-theme-muted]="step.state === 'pending'"
+                >
+                  {{ step.label }}
+                </p>
+                <p class="mt-0.5 text-sm text-theme-muted">{{ step.subtext }}</p>
+              </div>
+            </ng-template>
+          </p-timeline>
+        </div>
+      </section>
+
+      <!-- Details -->
+      <section class="mt-8 rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8">
+        <h2 class="font-heading text-lg font-bold text-theme">Complaint Details</h2>
+        <dl class="mt-6 space-y-4 text-sm">
+          <div>
+            <dt class="text-xs font-bold uppercase text-theme-muted">Description</dt>
+            <dd class="mt-1 text-theme">{{ d.description }}</dd>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs font-bold uppercase text-theme-muted">Preferred Contact</dt>
+              <dd class="mt-1 font-medium text-theme">{{ d.contactMethod }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-bold uppercase text-theme-muted">Contact Details</dt>
+              <dd class="data-value mt-1 text-xs text-theme">{{ d.contactEmail }} · {{ d.contactPhone }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-bold uppercase text-theme-muted">Assigned Team</dt>
+              <dd class="mt-1 font-medium text-theme">{{ d.assignedTeam }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-bold uppercase text-theme-muted">Expected Resolution</dt>
+              <dd class="data-value mt-1 font-semibold text-theme">{{ d.expectedResolutionDate }}</dd>
+            </div>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Estimated resolution highlight -->
+      <div
+        class="mt-8 flex items-center gap-4 rounded-2xl border border-theme bg-hero-gradient p-5 shadow-theme-soft"
+      >
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl action-icon-violet">
+          <i class="pi pi-calendar text-xl" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase text-theme-muted">Estimated Resolution</p>
+          <p class="data-value mt-1 text-lg font-bold text-theme">{{ d.expectedResolutionDate }}</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <p-button
+          label="Back to Complaints"
+          icon="pi pi-arrow-left"
+          [outlined]="true"
+          severity="secondary"
+          routerLink="/customer/complaints"
+        />
+        <p-button
+          label="Register New Complaint"
+          icon="pi pi-plus"
+          styleClass="!font-semibold"
+          routerLink="/customer/complaints/new"
+        />
+      </div>
+    }
+  </div>
+</div>

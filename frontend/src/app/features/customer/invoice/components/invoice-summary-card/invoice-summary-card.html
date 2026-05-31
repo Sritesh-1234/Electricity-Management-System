@@ -1,0 +1,27 @@
+@if (invoice(); as inv) {
+  <section
+    class="rounded-2xl border border-theme bg-hero-gradient p-6 shadow-theme-card lg:sticky lg:top-24"
+    aria-label="Payment summary"
+  >
+    <h2 class="font-heading text-lg font-bold text-theme">Payment Summary</h2>
+    <dl class="mt-5 space-y-3 text-sm">
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Total Bill Amount</dt>
+        <dd class="data-value font-semibold">₹{{ inv.totalBillAmount | number: '1.2-2' }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Convenience Charges</dt>
+        <dd class="data-value font-semibold">₹{{ inv.serviceCharges | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+    <div class="mt-6 rounded-xl border border-theme bg-surface/80 p-5">
+      <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Final Paid Amount</p>
+      <p
+        class="data-value mt-2 text-3xl font-bold tracking-tight"
+        style="color: var(--color-accent)"
+      >
+        ₹{{ inv.finalPaidAmount | number: '1.2-2' }}
+      </p>
+    </div>
+  </section>
+}

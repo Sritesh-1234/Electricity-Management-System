@@ -1,0 +1,110 @@
+<p-toast position="top-right" />
+
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+    @if (loading()) {
+      <p-card styleClass="shadow-theme-card border border-theme bg-surface text-center">
+        <div class="py-10">
+          <i class="pi pi-spin pi-spinner mb-4 text-3xl text-[var(--color-accent)]" aria-hidden="true"></i>
+          <p class="text-sm text-theme-muted">Loading transaction details…</p>
+        </div>
+      </p-card>
+    } @else if (!transaction) {
+      <p-card styleClass="shadow-theme-card border border-theme bg-surface text-center">
+        <div class="py-10">
+          <i class="pi pi-exclamation-circle mb-4 text-4xl text-amber-500" aria-hidden="true"></i>
+          <h1 class="font-heading text-xl font-bold text-theme">Transaction not found</h1>
+          <p class="mt-2 text-sm text-theme-muted">Invalid or expired payment reference.</p>
+          <p-button label="Back to Home" icon="pi pi-home" routerLink="/customer/dashboard" styleClass="mt-6" />
+        </div>
+      </p-card>
+    } @else {
+      <div class="text-center">
+        <div
+          class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"
+        >
+          <i class="pi pi-check text-4xl" aria-hidden="true"></i>
+        </div>
+        <h1 class="font-heading text-3xl font-bold text-theme sm:text-4xl">Payment Successful</h1>
+        <p class="mt-2 text-theme-muted">Your electricity bill payment was completed securely.</p>
+      </div>
+
+      <p-card styleClass="mt-10 shadow-theme-card border border-theme bg-surface">
+        <div class="space-y-4">
+          <h2 class="font-heading text-lg font-bold text-theme">Transaction Details</h2>
+
+          <dl class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl bg-surface-elevated p-4">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Payment ID</dt>
+              <dd class="data-value mt-1 font-semibold text-theme">{{ transaction.paymentId }}</dd>
+            </div>
+            <div class="rounded-xl bg-surface-elevated p-4">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Transaction ID</dt>
+              <dd class="data-value mt-1 font-semibold text-theme">{{ transaction.transactionId }}</dd>
+            </div>
+            <div class="rounded-xl bg-surface-elevated p-4">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Receipt Number</dt>
+              <dd class="data-value mt-1 font-semibold text-theme">{{ transaction.receiptNumber }}</dd>
+            </div>
+            <div class="rounded-xl bg-surface-elevated p-4">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Transaction Date</dt>
+              <dd class="mt-1 text-sm font-medium text-theme">{{ transaction.transactionDate }}</dd>
+            </div>
+            <div class="rounded-xl bg-surface-elevated p-4 sm:col-span-2">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Transaction Type</dt>
+              <dd class="mt-1 text-sm font-medium text-theme">{{ transaction.transactionType }}</dd>
+            </div>
+            <div class="rounded-xl bg-surface-elevated p-4 sm:col-span-2">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Bill Number(s)</dt>
+              <dd class="mt-2 flex flex-wrap gap-2">
+                @for (bill of transaction.billNumbers; track bill) {
+                  <span class="data-value rounded-lg bg-surface px-2 py-1 text-xs">{{ bill }}</span>
+                }
+              </dd>
+            </div>
+            <div class="rounded-xl border border-theme bg-hero-gradient p-4 sm:col-span-2">
+              <dt class="text-xs font-bold uppercase text-theme-muted">Transaction Amount</dt>
+              <dd
+                class="data-value mt-1 text-2xl font-bold"
+                style="color: var(--color-accent)"
+              >
+                ₹{{ transaction.transactionAmount | number: '1.2-2' }}
+              </dd>
+            </div>
+            <div class="rounded-xl bg-emerald-50 p-4 sm:col-span-2">
+              <dt class="text-xs font-bold uppercase text-emerald-800">Status</dt>
+              <dd class="mt-1 font-semibold capitalize text-emerald-700">
+                {{ transaction.transactionStatus }}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </p-card>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+        <p-button
+          label="View Invoice"
+          icon="pi pi-file"
+          styleClass="!font-semibold"
+          [routerLink]="['/customer/invoice', transaction.transactionId]"
+        />
+        <p-button
+          label="Download Receipt"
+          icon="pi pi-download"
+          [outlined]="true"
+          [loading]="downloadingReceipt"
+          (onClick)="downloadReceipt()"
+        />
+        <p-button label="Back to Dashboard" icon="pi pi-home" [outlined]="true" routerLink="/customer/dashboard" />
+        <p-button
+          label="Go to Bill History"
+          icon="pi pi-history"
+          [outlined]="true"
+          routerLink="/customer/bill-history"
+        />
+      </div>
+    }
+  </div>
+</div>

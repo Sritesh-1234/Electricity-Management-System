@@ -1,0 +1,26 @@
+<header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+  <div class="space-y-3">
+    <nav class="flex items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+      <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+      <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+      <span class="font-semibold text-theme">Bills</span>
+    </nav>
+
+    <div>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">
+        Electricity Bills
+      </h1>
+      <p class="mt-2 max-w-xl text-base text-theme-muted">
+        View and manage your electricity bills
+      </p>
+    </div>
+  </div>
+
+  <p-button
+    label="Pay Selected Bills"
+    icon="pi pi-wallet"
+    styleClass="!font-semibold shrink-0"
+    [disabled]="paymentSummary().selectedCount === 0"
+    (onClick)="onPaySelected()"
+  />
+</header>

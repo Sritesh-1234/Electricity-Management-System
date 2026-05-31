@@ -1,0 +1,24 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-[90rem] px-4 py-6 sm:py-8 lg:px-8">
+    <app-bills-header (paySelected)="goToPayment()" />
+
+    <div class="mt-8 sm:mt-10">
+      <app-bills-stats />
+    </div>
+
+    <div class="mt-8 sm:mt-10">
+      <app-bills-filters />
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-8 xl:col-span-9">
+        <app-bills-table />
+      </div>
+      <div class="lg:col-span-4 xl:col-span-3">
+        <app-payment-summary (proceedPay)="goToPayment()" />
+      </div>
+    </div>
+  </div>
+</div>

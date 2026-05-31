@@ -1,0 +1,41 @@
+<section class="summary-panel overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+  <div class="summary-panel__header">
+    <h2 class="font-heading text-lg font-bold text-theme">Complaint Summary</h2>
+  </div>
+  @if (complaint(); as c) {
+    <dl class="space-y-4 p-6">
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Complaint ID</dt>
+        <dd class="data-value mt-1 text-sm font-bold" style="color: var(--color-accent)">{{ c.complaintId }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Current Status</dt>
+        <dd class="mt-1">
+          <p-tag [value]="displayStatus(c.status)" [severity]="statusSeverity(c.status)" [rounded]="true" />
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Priority</dt>
+        <dd class="mt-1">
+          <p-tag [value]="c.priority" [severity]="prioritySeverity(c.priority)" [rounded]="true" />
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Assigned SME</dt>
+        <dd class="mt-1 text-sm font-medium text-theme">{{ c.assignedSME ?? 'Not assigned' }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Created Date</dt>
+        <dd class="mt-1 text-sm font-medium text-theme">{{ c.submissionDate }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Last Updated</dt>
+        <dd class="mt-1 text-sm font-medium text-theme">{{ c.lastUpdatedDate }}</dd>
+      </div>
+      <div>
+        <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Resolution ETA</dt>
+        <dd class="mt-1 text-sm font-medium text-theme">{{ c.estimatedResolutionTime }}</dd>
+      </div>
+    </dl>
+  }
+</section>

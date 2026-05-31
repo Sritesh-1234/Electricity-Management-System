@@ -1,0 +1,133 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <app-sme-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <span class="font-semibold text-theme">SME Dashboard</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">SME Dashboard</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Track assigned complaints, priority work, and service areas for {{ smeName() }}.
+        </p>
+      </div>
+      <a
+        routerLink="/sme/complaints"
+        class="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-accent-gradient px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)] shadow-theme-soft transition hover:shadow-theme-card"
+      >
+        <i class="pi pi-comments text-sm" aria-hidden="true"></i>
+        View Complaints
+      </a>
+    </header>
+
+    <section class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" aria-label="SME statistics">
+      @for (card of statCards; track card.key) {
+        <p-card styleClass="sme-stat-card h-full border border-theme bg-surface shadow-theme-soft rounded-2xl overflow-hidden">
+          <div class="flex items-start gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="card.theme">
+              <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+              @if (loading()) {
+                <p-skeleton width="3rem" height="2rem" styleClass="mt-2" />
+              } @else {
+                <p class="font-heading mt-1 text-2xl font-bold text-theme sm:text-3xl">{{ getStatValue(card.key) }}</p>
+              }
+            </div>
+          </div>
+        </p-card>
+      }
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Priority work queue">
+        <div class="border-b border-theme bg-hero-gradient px-5 py-4 sm:px-6">
+          <h2 class="font-heading text-lg font-bold text-theme">Priority Work Queue</h2>
+          <p class="mt-1 text-sm text-theme-muted">Open assigned complaints that need attention first</p>
+        </div>
+
+        @if (loading()) {
+          <div class="space-y-3 p-5 sm:p-6">
+            @for (row of [1, 2, 3, 4]; track row) {
+              <p-skeleton height="3.5rem" />
+            }
+          </div>
+        } @else if (priorityQueue().length === 0) {
+          <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl action-icon-blue">
+              <i class="pi pi-check-circle text-2xl" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-theme">No pending work</h3>
+            <p class="mt-2 max-w-sm text-sm text-theme-muted">All assigned complaints are resolved or closed.</p>
+          </div>
+        } @else {
+          <div class="divide-y divide-[var(--color-border)]">
+            @for (complaint of priorityQueue(); track complaint.complaintId) {
+              <a
+                [routerLink]="['/sme/complaints', complaint.complaintId]"
+                class="priority-row flex flex-col gap-3 px-5 py-4 transition hover:bg-surface-elevated sm:flex-row sm:items-center sm:justify-between sm:px-6"
+              >
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="data-value text-sm font-bold" style="color: var(--color-accent)">
+                      {{ complaint.complaintId }}
+                    </span>
+                    <span class="rounded-full bg-surface-elevated px-2 py-0.5 text-xs font-semibold text-theme">
+                      {{ complaint.priority }}
+                    </span>
+                    <span [class]="'status-pill status-pill--' + statusClass(complaint.status)">
+                      {{ complaint.status }}
+                    </span>
+                  </div>
+                  <p class="mt-1 truncate font-semibold text-theme">{{ complaint.complaintType }}</p>
+                  <p class="mt-0.5 text-sm text-theme-muted">
+                    {{ complaint.customerName }} | {{ complaint.consumerNumber }}
+                  </p>
+                </div>
+                <i class="pi pi-arrow-right text-theme-muted" aria-hidden="true"></i>
+              </a>
+            }
+          </div>
+        }
+      </section>
+
+      <aside class="space-y-6">
+        <section class="rounded-3xl border border-theme bg-surface p-5 shadow-theme-card sm:p-6" aria-label="Assigned service areas">
+          <h2 class="font-heading text-lg font-bold text-theme">Assigned Areas</h2>
+          <p class="mt-1 text-sm text-theme-muted">Electrical sections from assigned customer accounts</p>
+
+          <div class="mt-5 space-y-3">
+            @if (loading()) {
+              @for (row of [1, 2, 3]; track row) {
+                <p-skeleton height="2.5rem" />
+              }
+            } @else {
+              @for (area of assignedAreas(); track area.area) {
+                <div class="flex items-center justify-between rounded-2xl border border-theme bg-surface-elevated px-4 py-3">
+                  <span class="font-semibold text-theme">{{ area.area }}</span>
+                  <span class="data-value text-sm font-bold" style="color: var(--color-accent)">{{ area.count }}</span>
+                </div>
+              }
+            }
+          </div>
+        </section>
+
+        <section class="rounded-3xl border border-theme bg-surface p-5 shadow-theme-card sm:p-6" aria-label="Quick actions">
+          <h2 class="font-heading text-lg font-bold text-theme">Quick Actions</h2>
+          <div class="mt-5 grid gap-3">
+            <a routerLink="/sme/complaints" class="quick-action-link">
+              <i class="pi pi-search text-sm" aria-hidden="true"></i>
+              <span>Search assigned complaints</span>
+            </a>
+            <a routerLink="/sme/complaints" class="quick-action-link">
+              <i class="pi pi-filter text-sm" aria-hidden="true"></i>
+              <span>Filter by status or priority</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>

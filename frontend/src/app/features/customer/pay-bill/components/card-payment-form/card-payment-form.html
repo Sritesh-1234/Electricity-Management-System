@@ -1,0 +1,105 @@
+@if (showCardForm()) {
+  <section class="rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8" aria-label="Card details">
+    <div class="mb-6 flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+        <i class="pi pi-credit-card text-lg" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h2 class="font-heading text-xl font-bold text-theme">Card Details</h2>
+        <p class="text-sm text-theme-muted">Enter your payment information securely</p>
+      </div>
+    </div>
+
+    <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+      <div>
+        <p-floatlabel variant="on">
+          <p-inputMask
+            inputId="cardNumber"
+            formControlName="cardNumber"
+            mask="9999 9999 9999 9999"
+            placeholder="XXXX XXXX XXXX XXXX"
+            styleClass="w-full"
+            [class.p-invalid]="isInvalid('cardNumber')"
+          />
+          <label for="cardNumber">Card Number</label>
+        </p-floatlabel>
+        @if (isInvalid('cardNumber')) {
+          <small class="mt-1 block text-red-600">{{ getError('cardNumber') }}</small>
+        }
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <p-floatlabel variant="on">
+            <p-inputMask
+              inputId="expiryDate"
+              formControlName="expiryDate"
+              mask="99/99"
+              placeholder="MM/YY"
+              styleClass="w-full"
+              [class.p-invalid]="isInvalid('expiryDate')"
+            />
+            <label for="expiryDate">Expiry Date</label>
+          </p-floatlabel>
+          @if (isInvalid('expiryDate')) {
+            <small class="mt-1 block text-red-600">{{ getError('expiryDate') }}</small>
+          }
+        </div>
+
+        <div>
+          <p-floatlabel variant="on">
+            <p-password
+              inputId="cvv"
+              formControlName="cvv"
+              [feedback]="false"
+              [toggleMask]="true"
+              [maxlength]="4"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              [class.p-invalid]="isInvalid('cvv')"
+            />
+            <label for="cvv">CVV</label>
+          </p-floatlabel>
+          @if (isInvalid('cvv')) {
+            <small class="mt-1 block text-red-600">{{ getError('cvv') }}</small>
+          }
+        </div>
+      </div>
+
+      <div>
+        <p-floatlabel variant="on">
+          <input
+            pInputText
+            id="cardholderName"
+            formControlName="cardholderName"
+            class="w-full"
+            [class.p-invalid]="isInvalid('cardholderName')"
+          />
+          <label for="cardholderName">Cardholder Name</label>
+        </p-floatlabel>
+        @if (isInvalid('cardholderName')) {
+          <small class="mt-1 block text-red-600">{{ getError('cardholderName') }}</small>
+        }
+      </div>
+
+      <div class="flex items-center gap-2 rounded-xl border border-theme bg-surface-elevated px-4 py-3 text-xs text-theme-muted">
+        <i class="pi pi-lock text-[var(--color-accent)]" aria-hidden="true"></i>
+        Your payment is secured with 256-bit encryption
+      </div>
+
+      <p-button
+        type="submit"
+        label="Pay Securely"
+        icon="pi pi-shield"
+        styleClass="w-full !py-3 !font-semibold sm:w-auto"
+      />
+    </form>
+  </section>
+} @else {
+  <section class="rounded-3xl border border-theme bg-surface p-8 text-center shadow-theme-soft">
+    <i class="pi pi-info-circle mb-3 text-3xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+    <p class="mt-2 text-sm text-theme-muted">
+      Alternative payment UPI integration coming in a future release.
+    </p>
+  </section>
+}

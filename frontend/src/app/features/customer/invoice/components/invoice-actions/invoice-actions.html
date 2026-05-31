@@ -1,0 +1,25 @@
+<p-toast position="top-right" />
+
+<div class="flex flex-col gap-3 border-t border-theme pt-8 sm:flex-row sm:flex-wrap print:hidden">
+  <p-button
+    label="Download Invoice PDF"
+    icon="pi pi-download"
+    styleClass="!font-semibold"
+    [loading]="downloading"
+    (onClick)="downloadPdf()"
+  />
+  <p-button
+    label="Print Invoice"
+    icon="pi pi-print"
+    [outlined]="true"
+    severity="secondary"
+    (onClick)="printInvoice()"
+  />
+  <p-button label="Back to Dashboard" icon="pi pi-home" [outlined]="true" routerLink="/customer/dashboard" />
+  <p-button
+    label="Go to Bill History"
+    icon="pi pi-history"
+    [outlined]="true"
+    routerLink="/customer/bill-history"
+  />
+</div>

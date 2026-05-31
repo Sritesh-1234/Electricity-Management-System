@@ -1,0 +1,24 @@
+<div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  @for (card of statCards; track card.key) {
+    <article
+      class="card-lift rounded-2xl border border-theme bg-surface p-4 shadow-theme-soft sm:p-5"
+    >
+      <div
+        class="flex h-11 w-11 items-center justify-center rounded-xl sm:h-12 sm:w-12"
+        [class]="card.theme"
+      >
+        <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+      </div>
+      <p class="mt-4 text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+      @if (loading()) {
+        <p class="mt-2 h-8 w-20 animate-pulse rounded bg-surface-elevated"></p>
+      } @else if (isCurrency(card.key)) {
+        <p class="data-value mt-2 text-2xl font-bold sm:text-3xl" style="color: var(--color-accent)">
+          ₹{{ getValue(card.key) | number: '1.2-2' }}
+        </p>
+      } @else {
+        <p class="font-heading mt-2 text-2xl font-bold text-theme sm:text-3xl">{{ getValue(card.key) }}</p>
+      }
+    </article>
+  }
+</div>

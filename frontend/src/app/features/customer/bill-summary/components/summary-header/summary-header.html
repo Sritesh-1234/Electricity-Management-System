@@ -1,0 +1,29 @@
+<header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+  <div class="space-y-3">
+    <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+      <a routerLink="/customer/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Home</a>
+      <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+      <a routerLink="/customer/bills" class="font-medium transition hover:text-[var(--color-accent)]">Bills</a>
+      <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+      <span class="font-semibold text-theme">Summary</span>
+    </nav>
+
+    <div>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">
+        Bill Payment Summary
+      </h1>
+      <p class="mt-2 max-w-2xl text-base text-theme-muted">
+        Review and confirm your selected electricity bills
+      </p>
+    </div>
+  </div>
+
+  <p-button
+    label="Back"
+    icon="pi pi-arrow-left"
+    [outlined]="true"
+    severity="secondary"
+    routerLink="/customer/bills"
+    styleClass="shrink-0"
+  />
+</header>

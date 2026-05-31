@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+
+.login-page {
+  background: var(--gradient-page);
+}
+
+.login-hero-bg {
+  background: linear-gradient(
+    145deg,
+    #4c1d95 0%,
+    #6d28d9 38%,
+    #7c3aed 72%,
+    #5b21b6 100%
+  );
+}
+
+.login-hero {
+  min-height: 100vh;
+  color: #ffffff;
+}
+
+.login-hero-mobile {
+  border-bottom: 1px solid var(--color-border);
+  color: #ffffff;
+}
+
+.login-form-panel {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+}
+
+.login-form-card {
+  backdrop-filter: blur(8px);
+}
+
+.login-hero-logo {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.login-feature-chip {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.login-feature-chip:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.login-role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 1rem;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 0.875rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-role-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.login-role-card--active {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+.login-role-card--invalid {
+  border-color: #fca5a5;
+}
+
+.login-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #dc2626;
+}
+
+.login-demo-hint {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+:host ::ng-deep .login-form-card {
+  .p-floatlabel label {
+    font-size: 0.875rem;
+  }
+
+  .p-inputtext,
+  .p-password input {
+    border-radius: 0.75rem;
+  }
+
+  .p-select {
+    border-radius: 0.75rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .login-form-panel {
+    min-height: auto;
+  }
+}

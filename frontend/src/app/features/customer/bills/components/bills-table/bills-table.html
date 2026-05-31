@@ -1,0 +1,96 @@
+<section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Bills table">
+  @if (loading()) {
+    <div class="flex items-center justify-center py-24">
+      <i class="pi pi-spin pi-spinner text-3xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+      <div
+        class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet"
+      >
+        <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+      </div>
+      <h3 class="font-heading text-xl font-bold text-theme">No bills found</h3>
+      <p class="mt-2 max-w-sm text-sm text-theme-muted">
+        Try adjusting your search or filters to find electricity bills.
+      </p>
+    </div>
+  } @else {
+    <p-table
+      [value]="filteredBills()"
+      [(selection)]="selection"
+      dataKey="billNumber"
+      [rows]="10"
+      [paginator]="true"
+      [rowsPerPageOptions]="[5, 10, 12]"
+      [scrollable]="true"
+      scrollHeight="flex"
+      styleClass="bills-table p-datatable-striped p-datatable-gridlines"
+      [tableStyle]="{ 'min-width': '72rem' }"
+      selectionMode="multiple"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem">
+            <p-tableHeaderCheckbox />
+          </th>
+          <th>Consumer No.</th>
+          <th>Bill Number</th>
+          <th>Payment</th>
+          <th>Conn. Type</th>
+          <th>Conn. Status</th>
+          <th>Mobile</th>
+          <th>Period</th>
+          <th>Bill Date</th>
+          <th>Due Date</th>
+          <th>Disconnect</th>
+          <th>Due Amt</th>
+          <th>Payable</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-bill>
+        <tr [pSelectableRow]="bill" [pSelectableRowDisabled]="!isBillSelectable(bill)">
+          <td>
+            <p-tableCheckbox [value]="bill" [disabled]="!isBillSelectable(bill)" />
+          </td>
+          <td><span class="data-value text-xs">{{ bill.consumerNo }}</span></td>
+          <td><span class="font-semibold text-theme">{{ bill.billNumber }}</span></td>
+          <td>
+            <p-tag
+              [value]="bill.paymentStatus"
+              [severity]="paymentSeverity(bill.paymentStatus)"
+              styleClass="!text-xs capitalize"
+            />
+          </td>
+          <td>{{ bill.connectionType }}</td>
+          <td>
+            <p-tag
+              [value]="bill.connectionStatus"
+              [severity]="connectionSeverity(bill.connectionStatus)"
+              styleClass="!text-xs"
+            />
+          </td>
+          <td><span class="data-value text-xs">{{ bill.mobileNumber }}</span></td>
+          <td>{{ bill.billPeriod }}</td>
+          <td>{{ bill.billDate }}</td>
+          <td><span class="data-value">{{ bill.dueDate }}</span></td>
+          <td>{{ bill.disconnectionDate }}</td>
+          <td class="data-value font-semibold">₹{{ bill.dueAmount | number: '1.2-2' }}</td>
+          <td>
+            <p-inputNumber
+              [(ngModel)]="bill.payableAmount"
+              (ngModelChange)="onPayableChange(bill, $event)"
+              mode="currency"
+              currency="INR"
+              locale="en-IN"
+              [min]="0"
+              [disabled]="bill.paymentStatus === 'paid'"
+              inputStyleClass="!w-28 !text-sm data-value"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>

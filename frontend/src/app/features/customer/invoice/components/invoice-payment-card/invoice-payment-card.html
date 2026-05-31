@@ -1,0 +1,38 @@
+@if (invoice(); as inv) {
+  <section class="rounded-2xl border border-theme bg-surface-elevated/50 p-5 shadow-theme-soft sm:p-6">
+    <h2 class="font-heading mb-4 flex items-center gap-2 text-lg font-bold text-theme">
+      <i class="pi pi-credit-card" style="color: var(--color-accent)" aria-hidden="true"></i>
+      Payment Information
+    </h2>
+    <dl class="grid gap-3 text-sm">
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Invoice Number</dt>
+        <dd class="data-value font-semibold text-theme">{{ inv.invoiceNumber }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Payment ID</dt>
+        <dd class="data-value font-semibold text-theme">{{ inv.paymentId }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Transaction ID</dt>
+        <dd class="data-value font-semibold text-theme">{{ inv.transactionId }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Receipt Number</dt>
+        <dd class="data-value font-semibold text-theme">{{ inv.receiptNumber }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Transaction Date</dt>
+        <dd class="text-theme">{{ inv.transactionDate }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 border-b border-theme pb-2">
+        <dt class="text-theme-muted">Transaction Type</dt>
+        <dd class="font-medium text-theme">{{ inv.transactionType }}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-theme-muted">Transaction Status</dt>
+        <dd class="font-bold uppercase text-emerald-600">{{ inv.transactionStatus }}</dd>
+      </div>
+    </dl>
+  </section>
+}

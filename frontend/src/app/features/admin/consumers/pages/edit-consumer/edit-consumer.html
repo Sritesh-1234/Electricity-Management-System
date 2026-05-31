@@ -1,0 +1,245 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <a routerLink="/admin/consumers" class="font-medium transition hover:text-[var(--color-accent)]">Consumers</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Edit Consumer</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Update Consumer Details</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Modify customer and consumer information.
+        </p>
+      </div>
+      <p-button
+        label="Back"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/admin/consumers"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    @if (loading()) {
+      <div class="space-y-6">
+        <p-skeleton height="8rem" styleClass="rounded-3xl" />
+        <p-skeleton height="24rem" styleClass="rounded-3xl" />
+      </div>
+    } @else if (consumer(); as item) {
+      <section class="overview-card mb-6 overflow-hidden rounded-3xl border border-theme shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+            <i class="pi pi-id-card text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">Consumer Overview</h2>
+            <p class="text-sm text-theme-muted">Summary of the linked consumer account</p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 p-6 sm:grid-cols-2 sm:p-8 lg:grid-cols-5">
+          <div class="overview-card__stat lg:col-span-1">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Name</p>
+            <p class="mt-1 font-semibold text-theme">{{ item.customerName }}</p>
+          </div>
+          <div class="overview-card__stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+            <p class="data-value mt-1 text-sm font-bold" style="color: var(--color-accent)">{{ item.customerId }}</p>
+          </div>
+          <div class="overview-card__stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Consumer Number</p>
+            <p class="data-value mt-1 text-sm font-bold text-theme">{{ item.consumerNumber }}</p>
+          </div>
+          <div class="overview-card__stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Type</p>
+            <p class="mt-1 font-semibold text-theme">{{ item.customerType }}</p>
+          </div>
+          <div class="overview-card__stat">
+            <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Status</p>
+            <p-tag
+              class="mt-1"
+              [value]="item.status"
+              [severity]="statusSeverity(item.status)"
+              [rounded]="true"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="admin-form-card__header">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+            <i class="pi pi-pencil text-lg" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-heading text-lg font-bold text-theme">Update Consumer Information</h2>
+            <p class="text-sm text-theme-muted">Edit contact and account details below</p>
+          </div>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="p-6 sm:p-8" novalidate>
+          <div class="form-grid">
+            <div>
+              <label class="admin-label">Customer ID</label>
+              <div class="readonly-field">
+                <p class="data-value readonly-value">{{ item.customerId }}</p>
+                <p class="mt-1 text-xs text-theme-muted">System-generated field</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="admin-label">Consumer Number</label>
+              <div class="readonly-field">
+                <p class="data-value readonly-value">{{ item.consumerNumber }}</p>
+                <p class="mt-1 text-xs text-theme-muted">System-generated field</p>
+              </div>
+            </div>
+
+            <div>
+              <label class="admin-label">Email</label>
+              <div class="readonly-field">
+                <p class="data-value readonly-value text-sm">{{ item.email }}</p>
+                <p class="mt-1 text-xs text-theme-muted">Linked to customer account</p>
+              </div>
+            </div>
+
+            <div class="form-grid__full lg:col-span-1">
+              <label class="admin-label" for="fullName">Full Name <span class="text-red-500">*</span></label>
+              <input
+                pInputText
+                id="fullName"
+                formControlName="fullName"
+                class="w-full"
+                maxlength="50"
+                placeholder="Enter full name"
+                [class.p-invalid]="isInvalid('fullName')"
+              />
+              @if (isInvalid('fullName')) {
+                <p class="admin-error">{{ getErrorMessage('fullName') }}</p>
+              }
+            </div>
+
+            <div class="form-grid__full">
+              <label class="admin-label" for="address">Address <span class="text-red-500">*</span></label>
+              <textarea
+                pTextarea
+                id="address"
+                formControlName="address"
+                rows="3"
+                class="w-full"
+                placeholder="Enter complete address"
+                [class.p-invalid]="isInvalid('address')"
+              ></textarea>
+              @if (isInvalid('address')) {
+                <p class="admin-error">{{ getErrorMessage('address') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="phoneNumber">Phone Number <span class="text-red-500">*</span></label>
+              <input
+                pInputText
+                id="phoneNumber"
+                formControlName="phoneNumber"
+                class="w-full data-value"
+                maxlength="10"
+                inputmode="numeric"
+                placeholder="10-digit mobile number"
+                [class.p-invalid]="isInvalid('phoneNumber')"
+              />
+              @if (isInvalid('phoneNumber')) {
+                <p class="admin-error">{{ getErrorMessage('phoneNumber') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="customerType">Customer Type <span class="text-red-500">*</span></label>
+              <p-select
+                inputId="customerType"
+                formControlName="customerType"
+                [options]="customerTypes"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select type"
+                styleClass="w-full"
+                [class.p-invalid]="isInvalid('customerType')"
+              />
+              @if (isInvalid('customerType')) {
+                <p class="admin-error">{{ getErrorMessage('customerType') }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col-reverse gap-3 border-t border-theme pt-6 sm:flex-row sm:justify-end">
+            <p-button
+              type="button"
+              label="Back"
+              [outlined]="true"
+              routerLink="/admin/consumers"
+              [disabled]="isSubmitting"
+            />
+            <p-button
+              type="submit"
+              label="Update Consumer"
+              icon="pi pi-check"
+              styleClass="!font-semibold"
+              [loading]="isSubmitting"
+              [disabled]="form.invalid || isSubmitting"
+            />
+          </div>
+        </form>
+      </section>
+    }
+  </div>
+</div>
+
+<p-dialog
+  header="Consumer Updated Successfully"
+  [visible]="successVisible()"
+  (visibleChange)="successVisible.set($event)"
+  [modal]="true"
+  [closable]="false"
+  [style]="{ width: '32rem' }"
+  styleClass="rounded-2xl"
+>
+  @if (updateResult(); as result) {
+    <div class="space-y-4">
+      <div class="flex flex-col items-center text-center">
+        <div class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <i class="pi pi-check text-3xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-heading mt-4 text-xl font-bold text-theme">Consumer Updated Successfully</h2>
+      </div>
+
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4 text-sm">
+        <dl class="grid gap-3">
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Customer Name</dt>
+            <dd class="font-semibold text-theme">{{ result.customerName }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Consumer Number</dt>
+            <dd class="data-value text-sm font-bold text-theme">{{ result.consumerNumber }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-theme-muted">Updated Date</dt>
+            <dd class="data-value text-sm text-theme">{{ result.updatedDate }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
+      <p-button label="Back to Consumer List" icon="pi pi-list" [outlined]="true" (onClick)="goToConsumerList()" />
+      <p-button label="View Consumer" icon="pi pi-eye" styleClass="!font-semibold" (onClick)="viewConsumer()" />
+    </div>
+  </ng-template>
+</p-dialog>

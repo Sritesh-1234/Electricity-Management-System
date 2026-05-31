@@ -1,0 +1,30 @@
+/**
+ * Global typography — Inter (headings), Plus Jakarta Sans (body), JetBrains Mono (data).
+ */
+
+:root {
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-mono,
+.data-value {
+  font-family: var(--font-mono);
+}

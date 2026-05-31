@@ -1,0 +1,62 @@
+/**
+ * Global purple theme — CSS variables for light & dark mode.
+ * Use semantic tokens (--color-*) in components for easy theming.
+ */
+
+/* ---------- Light mode (default) ---------- */
+:root {
+  --purple-50: #faf5ff;
+  --purple-100: #f0e7ff;
+  --purple-200: #d9c7ff;
+  --purple-300: #7c3aed;
+  --purple-400: #5b21b6;
+  --purple-500: #1e1b4b;
+
+  /* Semantic tokens — use these in templates */
+  --color-bg: var(--purple-50);
+  --color-surface: #ffffff;
+  --color-surface-elevated: var(--purple-100);
+  --color-border: var(--purple-200);
+  --color-text: var(--purple-500);
+  --color-text-muted: var(--purple-400);
+  --color-accent: var(--purple-300);
+  --color-accent-hover: #5b21b6;
+  --color-on-accent: #ffffff;
+  --shadow-soft: 0 4px 24px rgba(30, 27, 75, 0.08);
+  --shadow-card: 0 8px 32px rgba(124, 58, 237, 0.12);
+  --shadow-glow: 0 0 48px rgba(124, 58, 237, 0.15);
+  --gradient-page: linear-gradient(180deg, var(--purple-50) 0%, #ffffff 42%, var(--purple-50) 100%);
+  --gradient-hero: linear-gradient(135deg, var(--purple-100) 0%, #ffffff 45%, var(--purple-50) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--purple-300) 0%, #5b21b6 100%);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(217, 199, 255, 0.6);
+}
+
+/* ---------- Dark mode ---------- */
+.dark,
+[data-theme='dark'] {
+  --purple-50: #0f0b1a;
+  --purple-100: #1a1333;
+  --purple-200: #2a1e4d;
+  --purple-300: #7c3aed;
+  --purple-400: #a78bfa;
+  --purple-500: #ede9fe;
+
+  --color-bg: var(--purple-50);
+  --color-surface: var(--purple-100);
+  --color-surface-elevated: var(--purple-200);
+  --color-border: var(--purple-200);
+  --color-text: var(--purple-500);
+  --color-text-muted: var(--purple-400);
+  --color-accent: var(--purple-300);
+  --color-accent-hover: var(--purple-400);
+  --color-on-accent: #1e1b4b;
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 8px 32px rgba(124, 58, 237, 0.2);
+  --shadow-glow: 0 0 56px rgba(124, 58, 237, 0.25);
+  --gradient-page: linear-gradient(180deg, var(--purple-50) 0%, var(--purple-100) 50%, var(--purple-50) 100%);
+  --gradient-hero: linear-gradient(135deg, var(--purple-200) 0%, var(--purple-100) 50%, var(--purple-50) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--purple-300) 0%, var(--purple-400) 100%);
+  --glass-bg: rgba(26, 19, 51, 0.75);
+  --glass-border: rgba(124, 58, 237, 0.35);
+}

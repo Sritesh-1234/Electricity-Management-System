@@ -1,0 +1,50 @@
+<div class="min-h-screen bg-page-gradient">
+  <app-home-navbar />
+
+  <div class="mx-auto max-w-5xl px-4 py-6 sm:py-8 lg:px-8">
+    @if (loadError()) {
+      <div
+        class="flex flex-col items-center rounded-3xl border border-theme bg-surface px-6 py-20 text-center shadow-theme-card"
+      >
+        <i class="pi pi-file-excel mb-4 text-5xl text-red-400" aria-hidden="true"></i>
+        <h2 class="font-heading text-2xl font-bold text-theme">Unable to load invoice details</h2>
+        <p class="mt-2 text-sm text-theme-muted">Please try again or return to the dashboard.</p>
+        <div class="mt-8 flex gap-2">
+          <p-button label="Retry" icon="pi pi-refresh" (onClick)="retry()" />
+          <p-button label="Back" [outlined]="true" severity="secondary" (onClick)="goBack()" />
+        </div>
+      </div>
+    } @else if (loading()) {
+      <div class="flex justify-center py-32">
+        <i class="pi pi-spin pi-spinner text-4xl" style="color: var(--color-accent)" aria-hidden="true"></i>
+      </div>
+    } @else if (invoice(); as inv) {
+      <div id="invoice-print-area" class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+        <div class="bg-hero-gradient px-6 py-8 sm:px-10">
+          <app-invoice-header />
+          <div class="mt-6">
+            <app-invoice-status-banner />
+          </div>
+        </div>
+
+        <div class="space-y-8 p-6 sm:p-10">
+          <div class="grid gap-6 lg:grid-cols-2">
+            <app-invoice-consumer-card />
+            <app-invoice-payment-card />
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3 lg:gap-8">
+            <div class="lg:col-span-2">
+              <app-invoice-bills-table />
+            </div>
+            <div>
+              <app-invoice-summary-card />
+            </div>
+          </div>
+
+          <app-invoice-actions [transactionId]="transactionId" />
+        </div>
+      </div>
+    }
+  </div>
+</div>

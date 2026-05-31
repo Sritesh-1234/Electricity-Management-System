@@ -1,0 +1,266 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <p-confirmDialog styleClass="rounded-2xl" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <a routerLink="/admin/complaints" class="font-medium transition hover:text-[var(--color-accent)]">Complaints</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Update Complaint</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Update Complaint</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Review complaint details and update status.
+        </p>
+      </div>
+      <p-button
+        label="Back to Complaints"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/admin/complaints"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    @if (loading()) {
+      <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div class="space-y-6">
+          <p-skeleton height="28rem" styleClass="rounded-3xl" />
+          <p-skeleton height="20rem" styleClass="rounded-3xl" />
+        </div>
+        <div class="space-y-6">
+          <p-skeleton height="16rem" styleClass="rounded-3xl" />
+          <p-skeleton height="20rem" styleClass="rounded-3xl" />
+        </div>
+      </div>
+    } @else if (notFound()) {
+      <section class="flex flex-col items-center justify-center rounded-3xl border border-theme bg-surface px-6 py-24 text-center shadow-theme-card">
+        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+          <i class="pi pi-exclamation-triangle text-3xl" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-heading text-xl font-bold text-theme">Complaint not found</h2>
+        <p class="mt-2 max-w-sm text-sm text-theme-muted">
+          The complaint ID may be invalid or the record may have been removed.
+        </p>
+        <p-button
+          class="mt-6"
+          label="Back to Complaints"
+          icon="pi pi-arrow-left"
+          routerLink="/admin/complaints"
+        />
+      </section>
+    } @else if (complaint(); as c) {
+      <div class="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div class="space-y-6">
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+                <i class="pi pi-file-edit text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Complaint Details</h2>
+                <p class="text-sm text-theme-muted">Read-only summary of the submitted complaint</p>
+              </div>
+            </div>
+
+            <dl class="grid gap-4 p-6 sm:grid-cols-2 sm:p-8">
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint ID</dt>
+                <dd class="data-value detail-field__value" style="color: var(--color-accent)">{{ c.complaintId }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Customer ID</dt>
+                <dd class="data-value detail-field__value">{{ c.customerId }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Consumer Number</dt>
+                <dd class="data-value detail-field__value">{{ c.consumerNumber }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Customer Name</dt>
+                <dd class="detail-field__value">{{ c.customerName }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint Type</dt>
+                <dd class="detail-field__value">{{ c.complaintType }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Complaint Category</dt>
+                <dd class="detail-field__value">{{ c.complaintCategory }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Date Submitted</dt>
+                <dd class="detail-field__value">{{ c.submissionDate }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Preferred Contact Method</dt>
+                <dd class="detail-field__value">{{ c.contactMethod }}</dd>
+              </div>
+              <div class="detail-field">
+                <dt class="detail-field__label">Contact Information</dt>
+                <dd class="data-value detail-field__value">{{ c.contactInfo }}</dd>
+              </div>
+              <div class="detail-field sm:col-span-2">
+                <dt class="detail-field__label">Estimated Resolution Time</dt>
+                <dd class="detail-field__value">{{ c.estimatedResolutionTime }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="detail-field__label mb-2">Complaint Description</dt>
+                <dd class="description-box">{{ c.description }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="admin-form-card overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="admin-form-card__header">
+              <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+                <i class="pi pi-cog text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2 class="font-heading text-lg font-bold text-theme">Complaint Action</h2>
+                <p class="text-sm text-theme-muted">Update status, priority, and add admin notes</p>
+              </div>
+            </div>
+
+            <form [formGroup]="actionForm" class="p-6 sm:p-8" novalidate>
+              <div class="form-grid">
+                <div>
+                  <label class="admin-label" for="status">Complaint Status <span class="text-red-500">*</span></label>
+                  <p-select
+                    inputId="status"
+                    formControlName="status"
+                    [options]="statusOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                  />
+                  @if (isInvalid('status')) {
+                    <p class="admin-error">Status is required</p>
+                  }
+                </div>
+
+                <div>
+                  <label class="admin-label" for="priority">Priority <span class="text-red-500">*</span></label>
+                  <p-select
+                    inputId="priority"
+                    formControlName="priority"
+                    [options]="priorityOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                  />
+                  @if (isInvalid('priority')) {
+                    <p class="admin-error">Priority is required</p>
+                  }
+                </div>
+
+                <div class="form-grid__full">
+                  <label class="admin-label" for="adminNotes">Admin Notes</label>
+                  <textarea
+                    pTextarea
+                    id="adminNotes"
+                    formControlName="adminNotes"
+                    rows="4"
+                    class="w-full"
+                    placeholder="Enter notes regarding complaint progress, resolution steps, or assignment details..."
+                  ></textarea>
+                  <div class="mt-1 flex items-center justify-between">
+                    @if (isInvalid('adminNotes')) {
+                      <p class="admin-error">Notes cannot exceed {{ notesMaxLength }} characters</p>
+                    } @else {
+                      <span></span>
+                    }
+                    <span class="text-xs text-theme-muted">{{ notesCharCount() }} / {{ notesMaxLength }}</span>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <div class="flex flex-wrap gap-3 pb-4">
+            <p-button label="Cancel" [outlined]="true" severity="secondary" icon="pi pi-times" (onClick)="cancel()" />
+            <p-button label="Save Changes" icon="pi pi-save" [loading]="saving()" (onClick)="submitSave()" />
+          </div>
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-6">
+          <section class="summary-panel overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="summary-panel__header">
+              <h2 class="font-heading text-lg font-bold text-theme">Complaint Summary</h2>
+            </div>
+            <dl class="space-y-4 p-6">
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Complaint ID</dt>
+                <dd class="data-value mt-1 text-sm font-bold" style="color: var(--color-accent)">{{ c.complaintId }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Current Status</dt>
+                <dd class="mt-1">
+                  <p-tag [value]="displayStatus(c.status)" [severity]="statusSeverity(c.status)" [rounded]="true" />
+                </dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Priority</dt>
+                <dd class="mt-1">
+                  <p-tag [value]="c.priority" [severity]="prioritySeverity(c.priority)" [rounded]="true" />
+                </dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Created Date</dt>
+                <dd class="mt-1 text-sm font-medium text-theme">{{ c.submissionDate }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Last Updated</dt>
+                <dd class="mt-1 text-sm font-medium text-theme">{{ c.lastUpdatedDate }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Assigned SME</dt>
+                <dd class="mt-1 text-sm font-medium text-theme">{{ c.assignedSME ?? 'Not assigned' }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase tracking-wide text-theme-muted">Est. Resolution</dt>
+                <dd class="mt-1 text-sm font-medium text-theme">{{ c.estimatedResolutionTime }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card">
+            <div class="summary-panel__header">
+              <h2 class="font-heading text-lg font-bold text-theme">Complaint Timeline</h2>
+              <p class="mt-0.5 text-xs text-theme-muted">Progress through resolution stages</p>
+            </div>
+            <div class="complaint-timeline p-6">
+              <p-timeline [value]="timeline()" align="left">
+                <ng-template #marker let-step>
+                  <span
+                    class="flex h-9 w-9 items-center justify-center rounded-full shadow-md"
+                    [class]="timelineMarkerClass(step)"
+                  >
+                    <i [class]="timelineIcon(step)" aria-hidden="true"></i>
+                  </span>
+                </ng-template>
+                <ng-template #content let-step>
+                  <div class="timeline-content" [class.timeline-content--done]="step.state === 'done'" [class.timeline-content--active]="step.state === 'active'">
+                    <p
+                      class="font-heading text-sm font-semibold"
+                      [class.text-theme]="step.state !== 'pending'"
+                      [class.text-theme-muted]="step.state === 'pending'"
+                    >
+                      {{ step.label }}
+                    </p>
+                    <p class="mt-0.5 text-xs text-theme-muted">{{ step.subtext }}</p>
+                  </div>
+                </ng-template>
+              </p-timeline>
+            </div>
+          </section>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

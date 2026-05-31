@@ -1,0 +1,322 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 space-y-3">
+      <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+        <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+        <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+        <span class="font-semibold text-theme">Complaints</span>
+      </nav>
+      <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Complaint Management</h1>
+      <p class="max-w-2xl text-base text-theme-muted">
+        Search, monitor and update customer complaints.
+      </p>
+    </header>
+
+    <!-- Search / Filters -->
+    <section class="admin-form-card admin-form-card--overlays mb-6 overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+      <div class="admin-form-card__header">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+          <i class="pi pi-filter text-lg" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="font-heading text-lg font-bold text-theme">Search &amp; Filters</h2>
+          <p class="text-sm text-theme-muted">Find complaints by customer, ID, type, status, or date</p>
+        </div>
+      </div>
+
+      <form [formGroup]="searchForm" class="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3 sm:p-8" (ngSubmit)="runSearch()">
+        <div>
+          <label class="admin-label" for="customerQuery">Customer ID / Consumer Number</label>
+          <input
+            pInputText
+            id="customerQuery"
+            formControlName="customerQuery"
+            class="data-value w-full"
+            placeholder="Enter customer ID or consumer number"
+          />
+        </div>
+
+        <div>
+          <label class="admin-label" for="complaintId">Complaint ID</label>
+          <input
+            pInputText
+            id="complaintId"
+            formControlName="complaintId"
+            class="data-value w-full uppercase"
+            placeholder="Enter complaint ID"
+          />
+        </div>
+
+        <div>
+          <label class="admin-label" for="complaintType">Complaint Type</label>
+          <p-select
+            inputId="complaintType"
+            formControlName="complaintType"
+            [options]="typeOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+
+        <div>
+          <label class="admin-label" for="status">Status</label>
+          <p-select
+            inputId="status"
+            formControlName="status"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-1">
+          <label class="admin-label" for="dateRange">Submission Date Range</label>
+          <p-datepicker
+            inputId="dateRange"
+            [(ngModel)]="dateRange"
+            [ngModelOptions]="{ standalone: true }"
+            selectionMode="range"
+            dateFormat="dd M yy"
+            [showIcon]="true"
+            placeholder="Select date range"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            appendTo="body"
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-3">
+          <p-button type="submit" label="Search" icon="pi pi-search" styleClass="!font-semibold" />
+          <p-button type="button" label="Reset Filters" icon="pi pi-filter-slash" [outlined]="true" severity="secondary" (onClick)="resetFilters()" />
+        </div>
+      </form>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" aria-label="Complaint statistics">
+      @for (card of statCards; track card.key) {
+        <p-card styleClass="admin-stat-card border border-theme bg-surface shadow-theme-soft rounded-2xl overflow-hidden">
+          <div class="flex items-start gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" [class]="card.theme">
+              <i [class]="card.icon + ' text-lg'" aria-hidden="true"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">{{ card.label }}</p>
+              @if (loading()) {
+                <p-skeleton width="3rem" height="2rem" styleClass="mt-2" />
+              } @else {
+                <p class="font-heading mt-1 text-2xl font-bold text-theme">{{ getStatValue(card.key) }}</p>
+              }
+            </div>
+          </div>
+        </p-card>
+      }
+    </section>
+
+    <!-- Export -->
+    <section class="mb-4 flex flex-wrap gap-3">
+      <p-button
+        label="Export PDF"
+        icon="pi pi-file-pdf"
+        [outlined]="true"
+        [loading]="exporting() === 'pdf'"
+        [disabled]="filteredComplaints().length === 0 || !!exporting()"
+        (onClick)="exportList('pdf')"
+      />
+      <p-button
+        label="Export CSV"
+        icon="pi pi-file-excel"
+        [outlined]="true"
+        severity="secondary"
+        [loading]="exporting() === 'csv'"
+        [disabled]="filteredComplaints().length === 0 || !!exporting()"
+        (onClick)="exportList('csv')"
+      />
+      <span class="self-center text-xs text-theme-muted">
+        Exporting {{ filteredComplaints().length }} filtered record(s)
+      </span>
+    </section>
+
+    <!-- Table -->
+    <section class="overflow-hidden rounded-3xl border border-theme bg-surface shadow-theme-card" aria-label="Complaint list">
+      @if (loading()) {
+        <div class="space-y-3 p-6">
+          @for (row of [1, 2, 3, 4, 5, 6, 7, 8]; track row) {
+            <p-skeleton height="2.5rem" />
+          }
+        </div>
+      } @else if (loadError()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+            <i class="pi pi-exclamation-triangle text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">Unable to load complaints</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">{{ loadError() }}</p>
+        </div>
+      } @else if (isEmpty()) {
+        <div class="flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl action-icon-violet">
+            <i class="pi pi-inbox text-3xl" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-theme">No complaints found</h3>
+          <p class="mt-2 max-w-sm text-sm text-theme-muted">Try changing filters or search criteria.</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <p-table
+            [value]="filteredComplaints()"
+            [rows]="10"
+            [paginator]="true"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            styleClass="complaints-table p-datatable-striped"
+            [tableStyle]="{ 'min-width': '76rem' }"
+            [sortMode]="'single'"
+            sortField="submissionDateSort"
+            [sortOrder]="-1"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th pSortableColumn="complaintId">Complaint ID <p-sortIcon field="complaintId" /></th>
+                <th>Customer / Consumer</th>
+                <th pSortableColumn="complaintType">Complaint Type <p-sortIcon field="complaintType" /></th>
+                <th pSortableColumn="submissionDateSort">Date Submitted <p-sortIcon field="submissionDateSort" /></th>
+                <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+                <th pSortableColumn="lastUpdatedSort">Last Updated <p-sortIcon field="lastUpdatedSort" /></th>
+                <th pSortableColumn="priority">Priority <p-sortIcon field="priority" /></th>
+                <th style="width: 8rem">Actions</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-row>
+              <tr>
+                <td><span class="data-value text-xs font-bold">{{ row.complaintId }}</span></td>
+                <td>
+                  <div class="text-sm font-medium text-theme">{{ row.customerId }}</div>
+                  <div class="data-value text-xs text-theme-muted">{{ row.consumerNumber }}</div>
+                </td>
+                <td class="text-sm text-theme">{{ row.complaintType }}</td>
+                <td class="text-sm text-theme">{{ row.submissionDate }}</td>
+                <td>
+                  <p-tag [value]="row.status" [severity]="statusSeverity(row.status)" [rounded]="true" styleClass="!text-xs" />
+                </td>
+                <td class="text-sm text-theme">{{ row.lastUpdatedDate }}</td>
+                <td>
+                  <p-tag [value]="row.priority" [severity]="prioritySeverity(row.priority)" [rounded]="true" styleClass="!text-xs" />
+                </td>
+                <td>
+                  <div class="table-actions-col flex flex-col gap-1">
+                    <p-button label="View" icon="pi pi-eye" [text]="true" size="small" (onClick)="openDetails(row)" />
+                    <p-button
+                      label="Update"
+                      icon="pi pi-pencil"
+                      [text]="true"
+                      size="small"
+                      [routerLink]="['/admin/complaints/update', row.complaintId]"
+                    />
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<p-dialog
+  header="Complaint Details"
+  [visible]="detailVisible()"
+  (visibleChange)="detailVisible.set($event)"
+  [modal]="true"
+  [style]="{ width: '42rem' }"
+  styleClass="rounded-2xl complaint-detail-dialog"
+>
+  @if (selectedComplaint(); as complaint) {
+    <div class="space-y-5">
+      <div class="rounded-2xl border border-theme bg-surface-elevated p-4 text-center">
+        <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Complaint ID</p>
+        <p class="data-value mt-1 text-2xl font-bold" style="color: var(--color-accent)">{{ complaint.complaintId }}</p>
+      </div>
+
+      <dl class="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-theme-muted">Customer ID</dt>
+          <dd class="data-value mt-0.5 font-semibold">{{ complaint.customerId }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Consumer Number</dt>
+          <dd class="data-value mt-0.5 font-semibold">{{ complaint.consumerNumber }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Complaint Type</dt>
+          <dd class="mt-0.5 font-semibold text-theme">{{ complaint.complaintType }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Priority</dt>
+          <dd class="mt-1">
+            <p-tag [value]="complaint.priority" [severity]="prioritySeverity(complaint.priority)" [rounded]="true" />
+          </dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-theme-muted">Description</dt>
+          <dd class="mt-0.5 text-theme">{{ complaint.description }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Preferred Contact</dt>
+          <dd class="mt-0.5 text-theme">{{ complaint.contactMethod }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Contact Info</dt>
+          <dd class="data-value mt-0.5 text-theme">{{ complaint.contactInfo }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Date Submitted</dt>
+          <dd class="mt-0.5 text-theme">{{ complaint.submissionDate }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Last Updated</dt>
+          <dd class="mt-0.5 text-theme">{{ complaint.lastUpdatedDate }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Est. Resolution</dt>
+          <dd class="mt-0.5 text-theme">{{ complaint.estimatedResolutionTime }}</dd>
+        </div>
+        <div>
+          <dt class="text-theme-muted">Current Status</dt>
+          <dd class="mt-1">
+            <p-tag [value]="complaint.status" [severity]="statusSeverity(complaint.status)" [rounded]="true" />
+          </dd>
+        </div>
+      </dl>
+
+      @if (complaint.adminNotes) {
+        <div class="rounded-2xl border border-theme bg-surface-elevated p-4">
+          <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Admin Notes</p>
+          <p class="mt-1 text-sm text-theme">{{ complaint.adminNotes }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex flex-wrap gap-2 justify-end">
+      <p-button label="Close" [outlined]="true" severity="secondary" (onClick)="detailVisible.set(false)" />
+      @if (selectedComplaint(); as c) {
+        <p-button
+          label="Update Complaint"
+          icon="pi pi-pencil"
+          [routerLink]="['/admin/complaints/update', c.complaintId]"
+          (onClick)="detailVisible.set(false)"
+        />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

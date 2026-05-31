@@ -1,0 +1,28 @@
+<section class="bg-slate-900 py-20 text-white" aria-label="Upcoming features">
+  <div class="mx-auto max-w-7xl px-6">
+    <div class="mb-12 text-center">
+      <h2 class="text-3xl font-bold sm:text-4xl">Built for Future User Stories</h2>
+      <p class="mx-auto mt-3 max-w-2xl text-slate-300">
+        Modular sections make it easy to plug in login, dashboards, payments, and admin panels
+        without redesigning the home page.
+      </p>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      @for (story of stories; track story.title) {
+        <article
+          class="rounded-2xl border border-slate-700 bg-slate-800/50 p-6 transition hover:border-amber-400/40"
+        >
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 class="text-lg font-semibold">{{ story.title }}</h3>
+            <p-tag
+              [value]="getLabel(story.status)"
+              [severity]="getSeverity(story.status)"
+            />
+          </div>
+          <p class="text-sm leading-relaxed text-slate-300">{{ story.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

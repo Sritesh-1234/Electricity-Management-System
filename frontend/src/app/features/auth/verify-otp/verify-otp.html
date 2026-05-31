@@ -1,0 +1,127 @@
+<p-toast position="top-right" />
+
+<div class="auth-page min-h-screen lg:grid lg:grid-cols-2">
+  <aside class="auth-hero relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between">
+    <div class="absolute inset-0 auth-hero-bg" aria-hidden="true"></div>
+    <div class="absolute -left-20 top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-10 right-10 h-72 w-72 rounded-full bg-purple-300/20 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex flex-col gap-10 p-10 xl:p-14">
+      <a routerLink="/" class="inline-flex items-center gap-3 no-underline">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl auth-hero-logo shadow-lg backdrop-blur-sm">
+          <i class="pi pi-bolt text-xl" aria-hidden="true"></i>
+        </div>
+        <span class="font-heading text-lg font-bold text-white drop-shadow-sm">{{ projectName }}</span>
+      </a>
+
+      <div>
+        <h1 class="font-heading text-4xl font-bold leading-tight text-white xl:text-5xl">
+          Verify Your Identity
+        </h1>
+        <p class="mt-4 max-w-md text-base leading-relaxed text-white/90">
+          Enter the one-time password sent to your registered email to continue securely.
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        @for (feature of heroFeatures; track feature.label) {
+          <div class="auth-feature-chip flex items-center gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md">
+            <i [class]="feature.icon + ' text-lg text-white/90'" aria-hidden="true"></i>
+            <span class="text-sm font-semibold text-white">{{ feature.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <p class="relative z-10 p-10 text-sm text-white/75 xl:p-14">
+      Demo OTP: <span class="data-value font-semibold">{{ demoOtp }}</span>
+    </p>
+  </aside>
+
+  <div class="auth-hero-mobile relative overflow-hidden px-6 py-8 lg:hidden">
+    <div class="absolute inset-0 auth-hero-bg" aria-hidden="true"></div>
+    <div class="relative z-10 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl auth-hero-logo">
+        <i class="pi pi-mobile text-xl" aria-hidden="true"></i>
+      </div>
+      <h1 class="font-heading text-2xl font-bold text-white">Verify OTP</h1>
+      <p class="mt-2 text-sm text-white/90">Check your email for the code</p>
+    </div>
+  </div>
+
+  <main class="auth-form-panel flex flex-col justify-center px-4 py-8 sm:px-8 lg:px-12 xl:px-16">
+    <div class="mx-auto w-full max-w-md">
+      <div class="mb-6 flex flex-wrap items-start justify-between gap-4 text-center lg:text-left">
+        <div class="min-w-0 flex-1">
+          <h2 class="font-heading text-2xl font-bold text-theme sm:text-3xl">Verify OTP</h2>
+          <p class="mt-1 text-sm text-theme-muted">Enter the 6-digit verification code</p>
+        </div>
+        <app-theme-toggle />
+      </div>
+
+      <div class="auth-form-card rounded-3xl border border-theme bg-surface p-6 shadow-theme-card sm:p-8">
+        <div class="mb-6 rounded-2xl border border-theme bg-surface-elevated px-4 py-3 text-center">
+          <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Email sent to</p>
+          <p class="data-value mt-1 text-sm font-semibold text-theme">{{ maskedEmail }}</p>
+        </div>
+
+        <div class="mb-2 flex justify-center gap-2 sm:gap-3" (paste)="onDigitPaste($event)">
+          @for (digit of digits(); track $index) {
+            <input
+              #otpInput
+              type="text"
+              inputmode="numeric"
+              maxlength="1"
+              autocomplete="one-time-code"
+              class="auth-otp-input"
+              [class.auth-otp-input--filled]="!!digit"
+              [class.auth-otp-input--invalid]="otpError() !== null"
+              [value]="digit"
+              (input)="onDigitInput($index, $event)"
+              (keydown)="onDigitKeydown($index, $event)"
+              (paste)="onDigitPaste($event)"
+              [attr.aria-label]="'OTP digit ' + ($index + 1)"
+            />
+          }
+        </div>
+
+        @if (otpError() === 'incomplete') {
+          <p class="auth-error mb-4 justify-center"><i class="pi pi-times-circle text-xs"></i> Please enter complete OTP</p>
+        }
+        @if (otpError() === 'invalid') {
+          <p class="auth-error mb-4 justify-center"><i class="pi pi-times-circle text-xs"></i> Invalid OTP</p>
+        }
+
+        <div class="mb-6 text-center text-sm text-theme-muted">
+          @if (canResend) {
+            <button type="button" class="font-semibold text-[var(--color-accent)] transition hover:underline" (click)="resendOtp()" [disabled]="isResending">
+              Resend OTP
+            </button>
+          } @else {
+            <span>Resend OTP in: <span class="data-value font-semibold text-theme">{{ formattedTimer }}</span></span>
+          }
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <p-button
+            type="button"
+            label="Verify OTP"
+            icon="pi pi-check"
+            styleClass="w-full !font-semibold"
+            [loading]="isVerifying"
+            [disabled]="isVerifying"
+            (onClick)="verifyOtp()"
+          />
+          <p-button
+            type="button"
+            label="Back"
+            icon="pi pi-arrow-left"
+            [outlined]="true"
+            styleClass="w-full"
+            (onClick)="goBack()"
+          />
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

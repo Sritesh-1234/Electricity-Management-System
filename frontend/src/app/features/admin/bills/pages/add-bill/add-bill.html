@@ -1,0 +1,527 @@
+<div class="min-h-screen bg-page-gradient lg:pl-72">
+  <p-toast position="top-right" />
+  <app-admin-navbar />
+
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+    <header class="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-3">
+        <nav class="flex flex-wrap items-center gap-2 text-sm text-theme-muted" aria-label="Breadcrumb">
+          <a routerLink="/admin/dashboard" class="font-medium transition hover:text-[var(--color-accent)]">Admin</a>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-medium text-theme-muted">Bills</span>
+          <i class="pi pi-chevron-right text-[10px]" aria-hidden="true"></i>
+          <span class="font-semibold text-theme">Add Bill</span>
+        </nav>
+        <h1 class="font-heading text-3xl font-bold tracking-tight text-theme sm:text-4xl">Add New Bill</h1>
+        <p class="max-w-2xl text-base text-theme-muted">
+          Generate and assign bills to consumer accounts.
+        </p>
+      </div>
+      <p-button
+        label="Back"
+        icon="pi pi-arrow-left"
+        [outlined]="true"
+        routerLink="/admin/dashboard"
+        styleClass="shrink-0 self-start"
+      />
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="space-y-6 lg:col-span-2">
+        <!-- Consumer Validation -->
+        <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+          <div class="admin-form-card__header">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+              <i class="pi pi-id-card text-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-lg font-bold text-theme">Consumer Validation</h2>
+              <p class="text-sm text-theme-muted">Verify consumer exists before creating a bill</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8">
+            <label class="admin-label" for="consumerLookup">Consumer Number <span class="text-red-500">*</span></label>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <p-autocomplete
+                inputId="consumerLookup"
+                class="min-w-0 flex-1"
+                [(ngModel)]="consumerSearchModel"
+                [ngModelOptions]="{ standalone: true }"
+                [suggestions]="consumerSuggestions"
+                (completeMethod)="searchConsumers($event)"
+                (onSelect)="onConsumerSelected($event)"
+                (onClear)="onConsumerCleared()"
+                optionLabel="consumerNumber"
+                placeholder="Type or select — e.g. CN10023456789"
+                styleClass="w-full"
+                appendTo="body"
+                [showClear]="true"
+                [minLength]="1"
+              >
+                <ng-template let-item pTemplate="item">
+                  <div class="flex flex-col py-0.5">
+                    <span class="data-value text-sm font-semibold">{{ item.consumerNumber }}</span>
+                    <span class="text-xs text-theme-muted">{{ item.customerName }} · {{ item.customerId }}</span>
+                  </div>
+                </ng-template>
+              </p-autocomplete>
+              <p-button
+                label="Validate"
+                icon="pi pi-check-circle"
+                [loading]="isValidatingConsumer"
+                (onClick)="validateConsumerNumber()"
+                styleClass="shrink-0"
+              />
+            </div>
+            <p class="mt-2 text-xs text-theme-muted">
+              Examples: {{ exampleConsumers.join(', ') }} or any 13-digit consumer number
+            </p>
+
+            @if (consumerNotFound()) {
+              <div class="not-found-card mt-4 flex items-start gap-3 rounded-2xl p-4">
+                <i class="pi pi-times-circle mt-0.5 text-xl text-red-500" aria-hidden="true"></i>
+                <p class="text-sm font-semibold text-theme">Consumer number does not exist.</p>
+              </div>
+            }
+
+            @if (validatedConsumer(); as consumer) {
+              <div class="consumer-summary mt-5 grid gap-3 rounded-2xl border border-theme p-4 sm:grid-cols-2 sm:p-5">
+                <div class="consumer-summary__stat sm:col-span-2">
+                  <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Consumer Number</p>
+                  <p class="data-value mt-1 text-lg font-bold" style="color: var(--color-accent)">
+                    {{ consumer.consumerNumber }}
+                  </p>
+                </div>
+                <div class="consumer-summary__stat">
+                  <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Name</p>
+                  <p class="mt-1 font-semibold text-theme">{{ consumer.customerName }}</p>
+                </div>
+                <div class="consumer-summary__stat">
+                  <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer ID</p>
+                  <p class="data-value mt-1 font-semibold text-theme">{{ consumer.customerId }}</p>
+                </div>
+                <div class="consumer-summary__stat">
+                  <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Customer Type</p>
+                  <p class="mt-1 text-theme">{{ consumer.customerType }}</p>
+                </div>
+                <div class="consumer-summary__stat sm:col-span-2">
+                  <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Address</p>
+                  <p class="mt-1 text-sm text-theme">{{ consumer.address }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Add Bill Form -->
+        <form [formGroup]="form" (ngSubmit)="submit()" class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card" novalidate>
+          <div class="admin-form-card__header">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-blue">
+              <i class="pi pi-file-edit text-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-lg font-bold text-theme">Bill Details</h2>
+              <p class="text-sm text-theme-muted">Enter billing period, dates, meter readings, and charges</p>
+            </div>
+          </div>
+
+          <div class="grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+            <div class="sm:col-span-2">
+              <label class="admin-label" for="consumerNumber">Consumer Number <span class="text-red-500">*</span></label>
+              <input
+                pInputText
+                id="consumerNumber"
+                formControlName="consumerNumber"
+                class="data-value w-full"
+                placeholder="13-digit consumer number"
+                maxlength="13"
+                [readonly]="validatedConsumer() !== null"
+                [class.p-invalid]="isInvalid('consumerNumber')"
+                (blur)="validateConsumerNumber()"
+              />
+              @if (isInvalid('consumerNumber')) {
+                <p class="admin-error">{{ getErrorMessage('consumerNumber') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="billingPeriod">Billing Period <span class="text-red-500">*</span></label>
+              <input
+                pInputText
+                id="billingPeriod"
+                formControlName="billingPeriod"
+                class="w-full"
+                placeholder="Enter billing period (e.g., March 2026)"
+                [class.p-invalid]="isInvalid('billingPeriod')"
+              />
+              @if (isInvalid('billingPeriod')) {
+                <p class="admin-error">{{ getErrorMessage('billingPeriod') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="status">Status <span class="text-red-500">*</span></label>
+              <p-select
+                inputId="status"
+                formControlName="status"
+                [options]="statusOptions"
+                optionLabel="label"
+                optionValue="value"
+                styleClass="w-full"
+                appendTo="body"
+              />
+            </div>
+
+            <div>
+              <label class="admin-label" for="billDate">Bill Date <span class="text-red-500">*</span></label>
+              <p-datepicker
+                inputId="billDate"
+                formControlName="billDate"
+                dateFormat="dd M yy"
+                [showIcon]="true"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+                appendTo="body"
+                [maxDate]="billDateMax()"
+                [class.p-invalid]="isDateInvalid('billDate')"
+              />
+              @if (isDateInvalid('billDate')) {
+                <p class="admin-error">{{ getErrorMessage('billDate') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="dueDate">Due Date <span class="text-red-500">*</span></label>
+              <p-datepicker
+                inputId="dueDate"
+                formControlName="dueDate"
+                dateFormat="dd M yy"
+                [showIcon]="true"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+                appendTo="body"
+                [minDate]="dueDateMin()"
+                [maxDate]="dueDateMax()"
+                [class.p-invalid]="isDateInvalid('dueDate')"
+              />
+              @if (isDateInvalid('dueDate')) {
+                <p class="admin-error">{{ getErrorMessage('dueDate') }}</p>
+              }
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="admin-label" for="disconnectionDate">Disconnection Date <span class="text-red-500">*</span></label>
+              <p-datepicker
+                inputId="disconnectionDate"
+                formControlName="disconnectionDate"
+                dateFormat="dd M yy"
+                [showIcon]="true"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+                appendTo="body"
+                [minDate]="disconnectionDateMin()"
+                [class.p-invalid]="isDateInvalid('disconnectionDate')"
+              />
+              @if (isDateInvalid('disconnectionDate')) {
+                <p class="admin-error">{{ getErrorMessage('disconnectionDate') }}</p>
+              }
+              @if (hasInvalidDateChain() && (form.dirty || form.touched)) {
+                <p class="admin-error">Please maintain valid billing date sequence.</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="previousReading">Previous Reading <span class="text-red-500">*</span></label>
+              <p-inputnumber
+                inputId="previousReading"
+                formControlName="previousReading"
+                [min]="0"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                [class.p-invalid]="isInvalid('previousReading')"
+              />
+              @if (isInvalid('previousReading')) {
+                <p class="admin-error">{{ getErrorMessage('previousReading') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="currentReading">Current Reading <span class="text-red-500">*</span></label>
+              <p-inputnumber
+                inputId="currentReading"
+                formControlName="currentReading"
+                [min]="0"
+                [minFractionDigits]="0"
+                [maxFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                [class.p-invalid]="isInvalid('currentReading')"
+              />
+              @if (isInvalid('currentReading')) {
+                <p class="admin-error">{{ getErrorMessage('currentReading') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="serviceCharges">Service Charges (₹) <span class="text-red-500">*</span></label>
+              <p-inputnumber
+                inputId="serviceCharges"
+                formControlName="serviceCharges"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [min]="0"
+                [minFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                [class.p-invalid]="isInvalid('serviceCharges')"
+              />
+              @if (isInvalid('serviceCharges')) {
+                <p class="admin-error">{{ getErrorMessage('serviceCharges') }}</p>
+              }
+            </div>
+
+            <div>
+              <label class="admin-label" for="fixedCharges">Fixed Charges (₹) <span class="text-red-500">*</span></label>
+              <p-inputnumber
+                inputId="fixedCharges"
+                formControlName="fixedCharges"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [min]="0"
+                [minFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                [class.p-invalid]="isInvalid('fixedCharges')"
+              />
+              @if (isInvalid('fixedCharges')) {
+                <p class="admin-error">{{ getErrorMessage('fixedCharges') }}</p>
+              }
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="admin-label" for="otherCharges">Other Charges (₹)</label>
+              <p-inputnumber
+                inputId="otherCharges"
+                formControlName="otherCharges"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [min]="0"
+                [minFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                placeholder="Optional"
+                [class.p-invalid]="isInvalid('otherCharges')"
+              />
+              @if (isInvalid('otherCharges')) {
+                <p class="admin-error">{{ getErrorMessage('otherCharges') }}</p>
+              }
+            </div>
+
+            <div class="sm:col-span-2 rounded-2xl border border-dashed border-theme bg-surface-elevated p-4">
+              <p class="text-xs font-bold uppercase tracking-wide text-theme-muted">Calculated Bill Amount</p>
+              <p class="data-value mt-1 text-2xl font-bold" style="color: var(--color-accent)">
+                {{ computeBillAmount(formSnapshot()) | currency: 'INR' : 'symbol' : '1.2-2' }}
+              </p>
+              <p class="mt-1 text-xs text-theme-muted">Energy (units × ₹{{ energyUnitRate }}) + service + fixed + other charges</p>
+            </div>
+
+            <div>
+              <label class="admin-label" for="lateFee">Late Fee (₹)</label>
+              <p-inputnumber
+                inputId="lateFee"
+                formControlName="lateFee"
+                mode="currency"
+                currency="INR"
+                locale="en-IN"
+                [min]="0"
+                [minFractionDigits]="2"
+                styleClass="w-full"
+                inputStyleClass="w-full data-value"
+                [class.p-invalid]="isInvalid('lateFee')"
+              />
+              <p class="mt-1 text-xs text-theme-muted">
+                Late fee is applied only when today is after due date.
+              </p>
+              @if (!lateFeeApplicable()) {
+                <p class="mt-1 text-xs text-theme-muted">Due date is not over yet, so applicable late fee is ₹0.00.</p>
+              }
+              @if (isInvalid('lateFee')) {
+                <p class="admin-error">{{ getErrorMessage('lateFee') }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3 border-t border-theme px-6 py-5 sm:flex-row sm:flex-wrap sm:px-8">
+            <p-button
+              type="submit"
+              label="Save Bill"
+              icon="pi pi-save"
+              [loading]="isSubmitting"
+              [disabled]="!canSave() || isSubmitting"
+              styleClass="!font-semibold"
+            />
+            <p-button
+              type="button"
+              label="Reset"
+              icon="pi pi-refresh"
+              [outlined]="true"
+              severity="secondary"
+              (onClick)="resetForm()"
+            />
+            <p-button
+              type="button"
+              label="Back to Dashboard"
+              icon="pi pi-home"
+              [text]="true"
+              severity="secondary"
+              routerLink="/admin/dashboard"
+              styleClass="sm:ml-auto"
+            />
+          </div>
+        </form>
+
+        <!-- Bulk Upload -->
+        <section class="admin-form-card admin-form-card--overlays overflow-visible rounded-3xl border border-theme bg-surface shadow-theme-card">
+          <div class="admin-form-card__header">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl action-icon-violet">
+              <i class="pi pi-upload text-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h2 class="font-heading text-lg font-bold text-theme">Bulk Bill Upload</h2>
+              <p class="text-sm text-theme-muted">Upload bulk bills for multiple consumers</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8">
+            <p class="mb-4 text-sm text-theme-muted">
+              Upload bulk bills for multiple consumers. Accepted formats: CSV, Excel (.xlsx, .xls).
+            </p>
+            <p-fileupload
+              name="bills"
+              [customUpload]="true"
+              (uploadHandler)="onBulkUpload($event)"
+              accept=".csv,.xlsx,.xls"
+              [maxFileSize]="5000000"
+              chooseLabel="Upload Bills"
+              chooseIcon="pi pi-cloud-upload"
+              [disabled]="isBulkUploading"
+              styleClass="bulk-upload"
+            />
+            <p class="mt-3 text-xs text-theme-muted">
+              <!-- TODO: Backend bulk upload API — POST /admin/bills/bulk-upload -->
+              Mock upload simulates processing 5–20 bills per file.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bill Preview -->
+      <aside class="lg:col-span-1">
+        <div class="preview-card sticky top-24 overflow-hidden rounded-3xl border border-theme shadow-theme-card">
+          <div class="preview-card__header">
+            <i class="pi pi-eye text-lg" aria-hidden="true"></i>
+            <h2 class="font-heading text-lg font-bold">Bill Preview</h2>
+          </div>
+
+          <dl class="space-y-4 p-6">
+            <div>
+              <dt class="preview-label">Consumer Number</dt>
+              <dd class="data-value preview-value">{{ preview().consumerNumber }}</dd>
+            </div>
+            <div>
+              <dt class="preview-label">Billing Period</dt>
+              <dd class="preview-value">{{ preview().billingPeriod }}</dd>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-1">
+              <div>
+                <dt class="preview-label">Bill Date</dt>
+                <dd class="preview-value">
+                  {{ preview().billDate ? (preview().billDate | date: 'dd MMM yyyy') : '—' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="preview-label">Due Date</dt>
+                <dd class="preview-value">
+                  {{ preview().dueDate ? (preview().dueDate | date: 'dd MMM yyyy') : '—' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="preview-label">Disconnection Date</dt>
+                <dd class="preview-value">
+                  {{ preview().disconnectionDate ? (preview().disconnectionDate | date: 'dd MMM yyyy') : '—' }}
+                </dd>
+              </div>
+            </div>
+            <div class="border-t border-theme pt-4">
+              <dt class="preview-label">Bill Amount</dt>
+              <dd class="data-value preview-amount">{{ preview().billAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt class="preview-label">Late Fee</dt>
+              <dd class="data-value preview-value">{{ preview().lateFee | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div class="rounded-2xl bg-[color-mix(in_srgb,var(--color-accent)_10%,var(--color-surface))] p-4">
+              <dt class="preview-label">Final Amount</dt>
+              <dd class="data-value preview-final">{{ preview().finalAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt class="preview-label">Status</dt>
+              <dd class="preview-value font-semibold">{{ preview().status }}</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  header="Bill Added Successfully"
+  [visible]="successVisible()"
+  (visibleChange)="successVisible.set($event)"
+  [modal]="true"
+  [closable]="false"
+  [style]="{ width: '28rem' }"
+  styleClass="success-dialog rounded-2xl"
+>
+  @if (savedBill(); as bill) {
+    <div class="success-dialog__body text-center">
+      <div class="success-dialog__icon mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+        <i class="pi pi-check text-3xl text-white" aria-hidden="true"></i>
+      </div>
+      <h3 class="font-heading text-xl font-bold text-theme">Bill Added Successfully</h3>
+
+      <dl class="mt-6 space-y-3 rounded-2xl border border-theme bg-surface-elevated p-4 text-left text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-theme-muted">Bill ID</dt>
+          <dd class="data-value font-bold" style="color: var(--color-accent)">{{ bill.billId }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-theme-muted">Consumer Number</dt>
+          <dd class="data-value font-semibold">{{ bill.consumerNumber }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-theme-muted">Billing Period</dt>
+          <dd class="font-semibold text-theme">{{ bill.billingPeriod }}</dd>
+        </div>
+        <div class="flex justify-between gap-4 border-t border-theme pt-3">
+          <dt class="text-theme-muted">Final Amount</dt>
+          <dd class="data-value text-lg font-bold">{{ bill.finalAmount | currency: 'INR' : 'symbol' : '1.2-2' }}</dd>
+        </div>
+      </dl>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
+      <p-button label="Add Another Bill" icon="pi pi-plus" (onClick)="addAnotherBill()" />
+      <p-button label="Go to Dashboard" icon="pi pi-home" [outlined]="true" (onClick)="goToDashboard()" />
+    </div>
+  </ng-template>
+</p-dialog>

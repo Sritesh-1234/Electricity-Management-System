@@ -1,0 +1,35 @@
+@if (invoice(); as inv) {
+  <section class="overflow-hidden rounded-2xl border border-theme shadow-theme-soft" aria-label="Bill details">
+    <div class="border-b border-theme bg-surface-elevated px-5 py-4">
+      <h2 class="font-heading text-lg font-bold text-theme">Paid Bill Details</h2>
+      <p class="text-sm text-theme-muted">{{ inv.bills.length }} bill(s) included in this payment</p>
+    </div>
+
+    <p-table
+      [value]="inv.bills"
+      styleClass="invoice-bills-table p-datatable-striped"
+      [tableStyle]="{ 'min-width': '40rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Bill Number</th>
+          <th>Billing Period</th>
+          <th>Bill Date</th>
+          <th>Due Date</th>
+          <th>Bill Amount</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-bill>
+        <tr>
+          <td class="font-semibold text-theme">{{ bill.billNumber }}</td>
+          <td>{{ bill.billingPeriod }}</td>
+          <td>{{ bill.billDate }}</td>
+          <td class="data-value">{{ bill.dueDate }}</td>
+          <td class="data-value font-bold" style="color: var(--color-accent)">
+            ₹{{ bill.billAmount | number: '1.2-2' }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+}

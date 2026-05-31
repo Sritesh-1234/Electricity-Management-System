@@ -1,0 +1,263 @@
+<div id="landing-top" class="landing-page min-h-screen">
+  <header class="glass-nav sticky top-0 z-50">
+    <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 lg:h-16 lg:px-8">
+      <a routerLink="/" class="group flex shrink-0 items-center gap-2.5 no-underline">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-gradient text-[var(--color-on-accent)] shadow-md transition group-hover:scale-105 lg:h-10 lg:w-10">
+          <i class="pi pi-bolt text-base lg:text-lg" aria-hidden="true"></i>
+        </div>
+        <span class="font-heading hidden text-sm font-bold tracking-tight text-theme sm:block">{{ projectName }}</span>
+      </a>
+
+      <nav class="hidden items-center gap-1 rounded-full border border-theme bg-surface/60 p-1 md:flex" aria-label="Landing">
+        @for (link of navLinks; track link.fragment) {
+          <button type="button" class="nav-pill cursor-pointer border-0 bg-transparent" (click)="scrollTo(link.fragment)">
+            {{ link.label }}
+          </button>
+        }
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <app-theme-toggle />
+        <p-button label="Login" [outlined]="true" size="small" routerLink="/login" styleClass="hidden sm:inline-flex" />
+        <p-button label="Register" size="small" routerLink="/register" styleClass="!font-semibold" />
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-hero-glow relative overflow-hidden px-4 pb-20 pt-12 sm:px-6 lg:px-8 lg:pb-28 lg:pt-20">
+    <div class="landing-hero-blob landing-hero-blob--right" aria-hidden="true"></div>
+    <div class="landing-hero-blob landing-hero-blob--left" aria-hidden="true"></div>
+    <div class="landing-hero-blob landing-hero-blob--center" aria-hidden="true"></div>
+    <div class="landing-hero-grid" aria-hidden="true"></div>
+
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16 xl:gap-20">
+      <div class="landing-hero-copy mx-auto max-w-xl text-center lg:mx-0 lg:max-w-none lg:text-left">
+        <span class="chip-badge mb-6 inline-flex">
+          <i class="pi pi-bolt text-[var(--color-accent)]" aria-hidden="true"></i>
+          Gujarat Electricity Portal
+        </span>
+        <h1 class="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-theme sm:text-5xl xl:text-[3.35rem] xl:leading-[1.08]">
+          Smart Electricity Management with Voltix
+        </h1>
+        <p class="mx-auto mt-6 max-w-lg text-base leading-[1.75] text-theme-muted sm:text-lg lg:mx-0">
+          Manage electricity bills, payments, complaints and services — all from one secure platform built for every user.
+        </p>
+        <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+          <p-button
+            label="Get Started"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            routerLink="/customer/dashboard"
+            styleClass="landing-hero-cta landing-hero-cta--primary w-full sm:w-auto"
+          />
+          <p-button
+            label="Login"
+            icon="pi pi-sign-in"
+            [outlined]="true"
+            routerLink="/login"
+            styleClass="landing-hero-cta landing-hero-cta--secondary w-full sm:w-auto"
+          />
+        </div>
+      </div>
+
+      <div class="landing-hero-visual mx-auto w-full max-w-xl lg:max-w-none">
+        <div class="landing-hero-visual__inner">
+          <div class="landing-hero-visual__header">
+            <span class="landing-hero-visual__badge">
+              <i class="pi pi-shield" aria-hidden="true"></i>
+              Secure Platform
+            </span>
+            <span class="landing-hero-visual__badge">
+              <i class="pi pi-chart-line" aria-hidden="true"></i>
+              Energy Analytics
+            </span>
+          </div>
+
+          <div class="landing-hero-visual__canvas">
+            <img
+              src="/illustrations/hero-platform.svg"
+              alt=""
+              class="landing-hero-visual__image"
+              width="560"
+              height="420"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+
+          <ul class="landing-hero-highlights">
+            @for (highlight of heroHighlights; track highlight.label) {
+              <li class="landing-hero-highlight">
+                <span class="landing-hero-highlight__icon">
+                  <i [class]="highlight.icon" aria-hidden="true"></i>
+                </span>
+                <span>{{ highlight.label }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <h2 class="font-heading text-3xl font-bold text-theme sm:text-4xl">Key Features</h2>
+        <p class="mt-3 text-theme-muted">Everything you need to manage electricity services digitally.</p>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (feature of features; track feature.title) {
+          <article class="landing-feature-card card-lift rounded-3xl border border-theme bg-surface p-6 shadow-theme-soft">
+            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl action-icon-violet">
+              <i [class]="feature.icon + ' text-xl'" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-heading text-lg font-bold text-theme">{{ feature.title }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-theme-muted">{{ feature.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="bg-surface/50 px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <h2 class="font-heading text-3xl font-bold text-theme sm:text-4xl">Platform Benefits</h2>
+        <p class="mt-3 text-theme-muted">Built for reliability, speed, and enterprise-grade security.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (benefit of benefits; track benefit.label) {
+          <div class="landing-benefit-card flex items-center gap-3 rounded-2xl border border-theme bg-surface px-5 py-4 shadow-theme-soft">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl action-icon-violet">
+              <i [class]="benefit.icon + ' text-lg'" aria-hidden="true"></i>
+            </div>
+            <span class="flex items-center gap-2 font-semibold text-theme">
+              <i class="pi pi-check text-sm text-[var(--color-accent)]" aria-hidden="true"></i>
+              {{ benefit.label }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 py-20 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="mx-auto mb-12 max-w-2xl text-center">
+        <h2 class="font-heading text-3xl font-bold text-theme sm:text-4xl">User Roles</h2>
+        <p class="mt-3 text-theme-muted">Secure role-based access for every type of user.</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        @for (role of roles; track role.title) {
+          <article class="landing-role-card rounded-3xl border border-theme bg-surface p-8 text-center shadow-theme-soft">
+            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl" [class]="role.accent">
+              <i [class]="role.icon + ' text-2xl'" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-heading text-xl font-bold text-theme">{{ role.title }}</h3>
+            <p class="mt-2 text-sm text-theme-muted">{{ role.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 py-16 sm:px-6 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (stat of stats; track stat.label) {
+        <div class="landing-stat-card rounded-2xl border border-theme p-6 text-center shadow-theme-soft">
+          <p class="font-heading text-3xl font-bold text-[var(--color-accent)]">{{ stat.value }}</p>
+          <p class="mt-1 text-sm font-medium text-theme-muted">{{ stat.label }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="px-4 py-16 sm:px-6 lg:px-8">
+    <div class="landing-cta-section mx-auto max-w-7xl rounded-3xl px-8 py-14 text-center shadow-theme-glow sm:px-12">
+      <h2 class="font-heading text-3xl font-bold text-white sm:text-4xl">Ready to manage electricity smarter?</h2>
+      <p class="mx-auto mt-4 max-w-xl text-white/85">Join thousands of customers managing bills, payments, and complaints online.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <p-button
+          label="Login"
+          icon="pi pi-sign-in"
+          routerLink="/login"
+          styleClass="landing-cta-btn landing-cta-btn--primary !font-semibold w-full sm:w-auto"
+        />
+        <p-button
+          label="Register"
+          icon="pi pi-user-plus"
+          [outlined]="true"
+          routerLink="/register"
+          styleClass="landing-cta-btn landing-cta-btn--secondary w-full sm:w-auto"
+        />
+      </div>
+    </div>
+  </section>
+
+  <footer id="about" class="border-t border-theme bg-surface px-4 py-14 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div class="lg:col-span-1">
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-gradient text-[var(--color-on-accent)]">
+              <i class="pi pi-bolt" aria-hidden="true"></i>
+            </div>
+            <span class="font-heading font-bold text-theme">{{ projectName }}</span>
+          </div>
+          <p class="mt-4 text-sm leading-relaxed text-theme-muted">
+            Voltix — professional electricity management for customers, admins, and support teams across Gujarat.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-heading text-sm font-bold uppercase tracking-wide text-theme">Quick Links</h4>
+          <ul class="mt-4 space-y-2">
+            @for (link of footerLinks.quick; track link.label) {
+              <li>
+                @if (link.route) {
+                  <a [routerLink]="link.route" class="text-sm text-theme-muted transition hover:text-[var(--color-accent)]">{{ link.label }}</a>
+                } @else if (link.fragment) {
+                  <button type="button" class="text-sm text-theme-muted transition hover:text-[var(--color-accent)]" (click)="scrollTo(link.fragment)">{{ link.label }}</button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-heading text-sm font-bold uppercase tracking-wide text-theme">Services</h4>
+          <ul class="mt-4 space-y-2">
+            @for (link of footerLinks.services; track link.label) {
+              <li>
+                @if (link.fragment) {
+                  <button type="button" class="text-sm text-theme-muted transition hover:text-[var(--color-accent)]" (click)="scrollTo(link.fragment)">{{ link.label }}</button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-heading text-sm font-bold uppercase tracking-wide text-theme">Contact</h4>
+          <ul class="mt-4 space-y-2 text-sm text-theme-muted">
+            <li class="flex items-center gap-2"><i class="pi pi-envelope text-[var(--color-accent)]"></i> support@ems.gov.in</li>
+            <li class="flex items-center gap-2"><i class="pi pi-phone text-[var(--color-accent)]"></i> 1800-233-3435</li>
+            <li class="flex items-center gap-2"><i class="pi pi-map-marker text-[var(--color-accent)]"></i> Gandhinagar, Gujarat</li>
+          </ul>
+          <div class="mt-5 flex gap-2">
+            @for (social of socialLinks; track social.label) {
+              <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-theme text-theme-muted transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]" [attr.aria-label]="social.label">
+                <i [class]="social.icon" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-10 border-t border-theme pt-6 text-center text-xs text-theme-muted">
+        Â© {{ currentYear }} {{ projectName }}. All rights reserved.
+      </p>
+    </div>
+  </footer>
+</div>

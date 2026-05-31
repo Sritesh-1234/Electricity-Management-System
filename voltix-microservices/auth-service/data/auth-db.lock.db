@@ -1,0 +1,6 @@
+#FileLock
+#Thu May 28 18:46:30 IST 2026
+hostName=vivobook.bbrouter
+id=19e6ebaaa47093f6d52a1d4e0fc90ca74a6e8727762
+method=file
+server=192.168.1.12\:50313

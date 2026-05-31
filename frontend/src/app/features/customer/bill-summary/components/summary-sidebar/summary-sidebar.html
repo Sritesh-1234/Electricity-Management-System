@@ -1,0 +1,58 @@
+<aside
+  class="lg:sticky lg:top-24 rounded-3xl border border-theme bg-surface shadow-theme-card overflow-hidden"
+  aria-label="Payment totals"
+>
+  <div class="h-1.5 w-full bg-accent-gradient"></div>
+
+  <div class="p-5 sm:p-6">
+    <h2 class="font-heading text-lg font-bold text-theme">Payment Summary</h2>
+    <p class="mt-1 text-sm text-theme-muted">Method: {{ paymentLabel }}</p>
+
+    <p-divider />
+
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Selected Bills</dt>
+        <dd class="font-bold text-theme">{{ totals().selectedCount }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Total Bill Amount</dt>
+        <dd class="data-value font-semibold text-theme">
+          ₹{{ totals().totalBillAmount | number: '1.2-2' }}
+        </dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-theme-muted">Service Charges</dt>
+        <dd class="data-value font-semibold text-theme">
+          ₹{{ totals().serviceCharges | number: '1.2-2' }}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 rounded-2xl border border-theme bg-hero-gradient p-5">
+      <p class="text-xs font-bold uppercase tracking-wider text-theme-muted">Final Payable Amount</p>
+      <p
+        class="data-value mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+        style="color: var(--color-accent)"
+      >
+        ₹{{ totals().finalPayable | number: '1.2-2' }}
+      </p>
+    </div>
+
+    <p-button
+      label="Proceed to Payment"
+      icon="pi pi-lock"
+      styleClass="mt-6 w-full !py-3 !font-semibold"
+      [disabled]="totals().selectedCount === 0"
+      (onClick)="onProceed()"
+    />
+    <p-button
+      label="Back to Bills"
+      icon="pi pi-arrow-left"
+      [outlined]="true"
+      severity="secondary"
+      styleClass="mt-3 w-full"
+      (onClick)="onBack()"
+    />
+  </div>
+</aside>

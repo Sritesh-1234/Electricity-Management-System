@@ -1,0 +1,34 @@
+<section class="rounded-3xl border border-theme bg-surface p-6 shadow-theme-soft sm:p-8" aria-label="Payment method">
+  <h2 class="font-heading text-lg font-bold text-theme sm:text-xl">Payment Method</h2>
+  <p class="mt-2 text-sm text-theme-muted">Choose how you would like to pay</p>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5">
+    @for (method of methods; track method.value) {
+      <button
+        type="button"
+        class="card-lift flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition sm:p-6"
+        [class.border-[var(--color-accent)]]="paymentMethod() === method.value"
+        [class.bg-hero-gradient]="paymentMethod() === method.value"
+        [class.shadow-theme-soft]="paymentMethod() === method.value"
+        [class.border-theme]="paymentMethod() !== method.value"
+        [class.bg-surface]="paymentMethod() !== method.value"
+        (click)="selectMethod(method.value)"
+      >
+        @if (paymentMethod() === method.value) {
+          <i class="pi pi-check-circle mt-1 text-lg" style="color: var(--color-accent)" aria-hidden="true"></i>
+        } @else {
+          <span class="mt-1 h-5 w-5 rounded-full border-2 border-theme" aria-hidden="true"></span>
+        }
+        <div class="flex flex-1 items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl action-icon-violet">
+            <i [class]="method.icon + ' text-lg'" aria-hidden="true"></i>
+          </div>
+          <div>
+            <p class="font-heading font-semibold text-theme">{{ method.label }}</p>
+            <p class="text-xs text-theme-muted">{{ method.description }}</p>
+          </div>
+        </div>
+      </button>
+    }
+  </div>
+</section>
